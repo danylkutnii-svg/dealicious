@@ -500,7 +500,7 @@ VIEWS.today=()=>{const d=new Date();const day=todayDay();const L=buildList();con
     if(other.length)h+=`<div class="card"><h2>Ещё сегодня</h2><div class="list">${other.map(x=>{const y=R(day[x].r);return y?`<button class="li" data-rec="${y.id}" style="text-align:left">${emBox(y,46)}<div class="t"><b>${esc(y.n)}</b><small>${MEALS[x]}${day[x].left?' · остатки вчерашнего ужина':''} · ${y.k} ккал</small></div><span style="color:var(--mute)">›</span></button>`:''}).join('')}</div></div>`}
   else h+=`<div class="card empty"><div class="big">🗓️</div><p>На сегодня меню ещё нет.</p><button class="btn pri" data-act="gen">Составить меню на неделю</button></div>`;
   h+=`<div class="qa qa5">${[['scan','📷','Сканер'],['buyform','🧾','Купил'],['fridge','🧊','Холодильник'],['stats','📊','Статистика']].map(([a,e,t])=>`<button data-act="${a}"><span>${e}</span>${t}</button>`).join('')}</div>`;
-  h+=fridgeWidget();
+  h+=fridgeWidget()+favHome()+dealRecCard();
   const LT=((S.later&&S.later.list)||[]).map(x=>R(x.r)).filter(Boolean);
   if(LT.length)h+=`<div class="shead"><h2>📌 Запланировано</h2><span>${LT.length}</span></div><div class="hscroll">${LT.map(r=>{const ms=missing(r);return`<button class="mini" data-rec="${r.id}"><div class="mp ${r.img?'ph':'grad'}" style="--h:${r.h};${r.img?`background-image:url('${r.img}')`:''}">${r.img?'':esc(r.e)}</div><b>${esc(r.n)}</b><small>${ms.length?`<span style="color:var(--tasty)">не хватает ${ms.length}</span>`:'<span style="color:var(--pp)">всё есть ✓</span>'} · ${r.t} мин</small></button>`}).join('')}</div>`;
   const sv=monthSaved();
@@ -508,6 +508,25 @@ VIEWS.today=()=>{const d=new Date();const day=todayDay();const L=buildList();con
     <button class="stat sv" data-act="stats" style="text-align:left"><i>📈</i><span>В ${MONP[new Date().getMonth()]}</span><b style="color:var(--pp)">${eur(sv)}</b><span>${S.budget.entries.length?'сэкономлено · статистика ›':'запишите покупки'}</span></button></div>`;
   const T=top5();if(T.length)h+=`<div class="shead"><h2>🔥 Скидки недели</h2><button class="lnk" data-tab="deals">Все ›</button></div><div class="hscroll">${T.map(dealCard).join('')}</div>`;
   return h};
+// ---------- ⭐ избранные продукты: ищем их в акциях недели по названию/марке
+const fpN=x=>normQ(x).replace(/[^a-zа-я0-9äöüß]+/g,' ').trim();
+const favList=()=>(S.prefs.fp||[]);
+function favDeals(f){const ws=fpN(f.q).split(' ').filter(w=>w.length>1);const ok=d=>S.settings.stores[d.st]!==false&&(!d.to||d.to>=today());
+  let m=ws.length?S.deals.filter(d=>ok(d)&&ws.every(w=>fpN((d.b||'')+' '+d.ti+' '+(d.ds||'')).includes(w))):[];let sim=false;
+  if(!m.length&&f.k){m=S.deals.filter(d=>ok(d)&&d.k===f.k);sim=m.length>0}
+  m.sort((a,b)=>(a.kg&&b.kg?a.kg-b.kg:a.pr-b.pr));return{m,sim}}
+const dTo=d=>d.to?` до ${d.to.slice(8)}.${d.to.slice(5,7)}`:'';
+function favRow(f,i){const{m,sim}=favDeals(f);const d=m[0];const it=d&&S.cat[d.k];const off=d?Math.round(pctOff(d)*100):0;
+  return`<div class="li"><span class="ecic">${d?'🏷️':'⭐'}</span><div class="t"><b>${esc(f.q)}</b><small>${d?`${sim?'похожее: ':''}${esc((d.b?d.b+' ':'')+d.ti)} · <b style="color:var(--pp)">${(STORES[d.st]||d.st)} ${eur(d.pr)}</b>${off>=5?` −${off}%`:''}${dTo(d)}${m.length>1?` · ещё ${m.length-1} ${m.length-1===1?'магазин':'предл.'}`:''}`:'на этой неделе скидок нет'}</small></div>${d?`<button class="btn sm" data-dq="${esc(f.q)}">Все</button>`:''}<button class="ib" style="box-shadow:none" data-fpdel="${i}" aria-label="Убрать">✕</button></div>`}
+function favCard(){const L=favList();return`<div class="card"><h2>⭐ Мои продукты</h2><p class="note" style="margin-top:-4px">Добавьте, что обычно покупаете — каждую неделю проверю акции во всех магазинах и напомню.</p>
+  <form id="fpf" class="row"><input type="text" id="fpi" placeholder="Как на упаковке: Philadelphia, Milsani Skyr" autocomplete="off" aria-label="Продукт"><button class="btn pri">＋</button></form>
+  ${L.length?`<div class="list" style="margin-top:8px">${L.map(favRow).join('')}</div>`:''}</div>`}
+function favHome(){const hits=favList().map(f=>({f,...favDeals(f)})).filter(x=>x.m.length&&!x.sim);if(!hits.length)return'';
+  return`<button class="card" data-tab="deals" style="text-align:left;width:100%;display:block"><div class="row"><span class="ecic">⭐</span><div class="sp"><b>Ваши продукты по акции</b><small class="note" style="display:block;margin:2px 0 0">${hits.slice(0,3).map(x=>`${esc(x.f.q)} — ${(STORES[x.m[0].st]||x.m[0].st)} ${eur(x.m[0].pr)}${dTo(x.m[0])}`).join('<br>')}</small></div><span class="chev">›</span></div></button>`}
+// ---------- 🏷️ что приготовить из скидок (по базе рецептов, без ИИ)
+function recSave(r){const N=(S.settings.servings||2)/r.y;let sv=0;const st=new Set();for(const[k,g]of r.i){const it=S.cat[k];if(!it||!it.pk)continue;const b=bestKg(k);if(b.kg&&b.kg<it.pk*.9){sv+=g*N/1000*(it.pk-b.kg);st.add(b.st)}}return{sv,st:[...st]}}
+function dealRecs(){const seen=new Set();return allRec().filter(r=>allowed(r)&&(r.m.includes('d')||r.m.includes('l'))).map(r=>({r,...recSave(r)})).filter(x=>x.sv>=.8).sort((a,b)=>b.sv-a.sv).filter(x=>{const m=mainOf(x.r);if(seen.has(m))return false;seen.add(m);return true}).slice(0,3)}
+function dealRecCard(){const T=dealRecs();if(!T.length)return'';return`<div class="card"><div class="row"><h2 class="sp">🏷️ Что приготовить из скидок</h2></div><div class="list">${T.map(x=>`<button class="li" data-rec="${x.r.id}" style="text-align:left">${emBox(x.r,46)}<div class="t"><b>${esc(x.r.n)}</b><small><span style="color:var(--pp);font-weight:700">−${eur(x.sv)}</span> к обычной цене · ${x.st.map(s=>(STORES[s]||s)).join(', ')}${missing(x.r).length?'':' · всё есть дома'}</small></div><span>›</span></button>`).join('')}</div></div>`}
 function dealCard(d){const it=S.cat[d.k];const off=Math.round(pctOff(d)*100);return`<button class="dc" data-dq="${esc(it?it.ru:d.ti)}">${stb(d.st)}<span class="off">−${off}%</span><b>${esc(it?it.ru:d.ti)}</b><small>${esc((d.b?d.b+' ':'')+d.ti)}</small><div class="pr">${eur(d.pr)}${d.old&&d.old>d.pr?` <s>${eur(d.old)}</s>`:''}</div></button>`}
 function fridgeWidget(){const ks=Object.keys(S.pantry);if(!ks.length)return`<button class="card fw" data-act="fridge" style="text-align:left;width:100%"><div class="row"><span class="fwi">🧊</span><div class="sp"><b>Холодильник пуст</b><small>Отмечайте покупки — буду следить за сроками и подсказывать, что докупить</small></div><span class="chev">›</span></div></button>`;
   const exp=ks.filter(k=>{const n=daysLeft(S.pantry[k]);return n!=null&&n<=2}).sort((a,b)=>daysLeft(S.pantry[a])-daysLeft(S.pantry[b]));const low=ks.filter(k=>isLow(k)&&!exp.includes(k));
@@ -576,7 +595,7 @@ function rcard(r){return`<button class="rc" data-rec="${r.id}"><div class="pic $
   <div class="b"><b>${esc(r.n)}</b><small>${r.t} мин · ${r.k} ккал · ${r.p} г белка</small><div class="row"><span class="pill ${r.s}" style="font-size:11.5px">${r.s==='pp'?'ПП':'Вкусно'}</span><span class="sp"></span><small style="color:var(--ink);font-weight:700">${eur(portionPrice(r))}</small></div></div></button>`}
 
 // deals
-VIEWS.deals=()=>{const df=S.df;const m=S.meta;let h=head('Скидки и цены',esc(m.week||'')+(m.updated?' · данные от '+fmtDate(m.updated):''),gear);
+VIEWS.deals=()=>{const df=S.df;const m=S.meta;let h=head('Скидки и цены',esc(m.week||'')+(m.updated?' · данные от '+fmtDate(m.updated):''),gear);h+=favCard();
   h+=`<input type="search" id="dq" placeholder="Сравнить продукт: Philadelphia, Butter, курица…" value="${esc(df.q)}" aria-label="Поиск по акциям" style="margin-bottom:10px">
   <div class="chips"><button class="chip ${df.store==='all'?'on':''}" data-ds="all">Все</button>${Object.keys(STORES).map(s=>{const st=m.stores&&m.stores[s];return`<button class="chip ${df.store===s?'on':''}" data-ds="${s}">${stb(s)} ${st?st.n:0}</button>`}).join('')}</div>
   <label class="tg"><input type="checkbox" id="onlyrec" ${df.onlyRec?'checked':''}> Только продукты для готовки (без сладостей и напитков)</label>`;
@@ -1186,7 +1205,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.scanagain!==undefined){SC.code='';SC.prod=null;SC.err='';drawSheet();return}
   if(d.act==='fridge'){S.listSeg='home';S.tab='list';ls.set('tab','list');closeSheet();render();scrollTo(0,0);return}
   if(d.act==='stats'){S.stm=0;openSheet('stats');return}
-  if(d.dq){S.df.q=d.dq;S.tab='deals';ls.set('tab','deals');render();scrollTo(0,0);return}
+  if(d.dq){S.df.q=d.dq;S.df.onlyRec=false;S.tab='deals';ls.set('tab','deals');render();scrollTo(0,0);return}
   if(d.stm){S.stm=Math.min(0,S.stm+ +d.stm);drawSheet();return}
   if(d.cookm){openCook(d.cookm);return}
   if(d.cmx!==undefined){closeCook();return}
@@ -1237,6 +1256,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.mdone){const x=S.shop.find(s=>s.id===d.mdone);if(x){x.done=!x.done;save('shop/'+x.id,{name:x.name,key:x.key||null,done:x.done,at:x.at||Date.now()});if(x.done&&x.key&&!S.pantry[x.key])pantryAdd(x.key,S.cat[x.key]&&S.cat[x.key].pack||0);render()}return}
   if(d.mdel){S.shop=S.shop.filter(s=>s.id!==d.mdel);del('shop/'+d.mdel);render();return}
   if(d.undo!==undefined){const f=undoFn;undoFn=null;$('#toast').classList.remove('on','act');if(f){f();toast('Вернул')}return}
+  if(d.fpdel!==undefined){const L=favList().slice();const x=L.splice(+d.fpdel,1)[0];S.prefs.fp=L;save('home/prefs',S.prefs);render();toastUndo('Убрано: '+(x&&x.q),()=>{S.prefs.fp=favList().concat(x);save('home/prefs',S.prefs);render()});return}
   if(d.pdel){closeSheet();pantryDel(d.pdel);return}
   if(d.out){const k=d.out;delete S.pantry[k];del('pantry/'+k);addShop(S.cat[k]?S.cat[k].ru:k,S.cat[k]?k:null);render();toast('Убрано из кладовки и добавлено в список');return}
   if(d.quick){addShop(S.cat[d.quick].ru,d.quick);toast('Добавлено: '+S.cat[d.quick].ru);return}
@@ -1292,6 +1312,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
     if(pr>0){let saved=0;if(sale&&k&&S.cat[k].pk){saved=Math.max(0,S.cat[k].pk*FACT[st in FACT?st:'aldi']*g/1000-pr)}S.budget.entries.push({id:uid(),d:today(),st:st in STORES?st:'aldi',amt:pr,saved:Math.round(saved*100)/100,n:name,sale});save('home/budget',S.budget)}
     S.hstats.buys=(S.hstats.buys||0)+1;if(sale)S.hstats.sale=(S.hstats.sale||0)+1;save('home/stats',S.hstats);
     toast(`В холодильнике: ${k?S.cat[k].ru:name} ${k?fmtQ(k,pg(k)):''}`);closeSheet();render();return}
+  if(f.id==='fpf'){const q=$('#fpi').value.trim().slice(0,40);if(!q)return;if(favList().some(x=>normQ(x.q)===normQ(q)))return toast('Уже в избранном');const x={q};const k=findKey(q);if(k)x.k=k;S.prefs.fp=favList().concat(x);save('home/prefs',S.prefs);
+    const{m,sim}=favDeals(x);render();toast(m.length?(sim?`Точно «${q}» нет, но есть похожее по акции`:`По акции: ${(STORES[m[0].st]||m[0].st)} ${eur(m[0].pr)}`):'Добавлено — сообщу, когда будет скидка');return}
   if(f.id==='pqf'){const k=f.dataset.k;const v=Math.round(parseAmt($('#pqv').value,isLiq(k)));if(!(v>=0))return toast('Введите количество');const cur=S.pantry[k];pantryAdd(k,v-(cur&&typeof cur.g==='number'?cur.g:0),cur&&cur.name);if(v<=0){delete S.pantry[k];del('pantry/'+k)}else{const ex=$('#pexp')&&$('#pexp').value;const x=S.pantry[k];if(x&&ex!==(x.exp||'')){if(ex)x.exp=ex;else delete x.exp;save('pantry/'+k,x)}}closeSheet();render();toast('Сохранено');return}
   if(f.id==='addf'){const v=$('#addi').value.trim();if(v){addShop(v,findKey(v))}return}
   if(f.id==='needf'){const v=$('#ni').value.trim();if(v){const k=findKey(v);addShop(k?S.cat[k].ru:v,k);toast('Добавлено в общий список');$('#ni').value=''}return}

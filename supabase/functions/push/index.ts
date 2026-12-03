@@ -43,6 +43,10 @@ async function build(D: Record<string, any>, slot: string, b: ReturnType<typeof 
       const arr = dl ? (Array.isArray(dl) ? dl : dl.deals || []) : [];
       if (arr.length) { const pc = (x: any) => x.old > x.pr ? Math.round((1 - x.pr / x.old) * 100) : 0;
         const seen = new Set(); const top = arr.filter((x: any) => x.k && C[x.k] && pc(x) >= 20).sort((a: any, c: any) => pc(c) - pc(a)).filter((x: any) => !seen.has(x.k) && seen.add(x.k)).slice(0, 3).map((x: any) => `${ru(x.k, C)} −${pc(x)}%`);
+        const fp: any[] = D['home/prefs']?.fp || []; const nz = (x: string) => String(x || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9äöüß]+/g, ' ');
+        const SN: Record<string, string> = { aldi: 'Aldi', lidl: 'Lidl', kaufland: 'Kaufland', rewe: 'REWE', penny: 'Penny', netto: 'Netto', edeka: 'EDEKA' };
+        const hits = fp.map((f: any) => { const ws = nz(f.q).split(' ').filter((w: string) => w.length > 1); const m = arr.filter((d: any) => ws.length && ws.every((w: string) => nz(`${d.b} ${d.ti} ${d.ds || ''}`).includes(w))).sort((a: any, c: any) => a.pr - c.pr); return m[0] ? `${f.q} — ${SN[m[0].st] || m[0].st} ${String(m[0].pr.toFixed(2)).replace('.', ',')} €` : null }).filter(Boolean);
+        if (hits.length) msgs.push({ kind: 'd', tag: 'fav', url: './#deals', t: '⭐ Ваши продукты по акции', b: hits.slice(0, 5).join('\n') });
         msgs.push({ kind: 'd', tag: 'deals', url: './#deals', t: '🔥 Новые скидки недели', b: `${arr.filter((x: any) => x.k).length} акций на продукты из рецептов.` + (top.length ? ` Лучшие: ${top.join(', ')}` : '') }) }
     }
   } else if (slot === 'evening' && day && name(day.d)) {
