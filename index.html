@@ -296,6 +296,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.toast{bottom:calc(
 .sugg{display:block;width:100%;text-align:left;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);color:#e2e8f0;font-weight:600;font-size:13px;position:relative;z-index:1}
 .gls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.gls i{width:20px;height:26px;border:2px solid #7dd3fc;border-top:0;border-radius:3px 3px 7px 7px;background:transparent}.gls i.on{background:linear-gradient(180deg,#7dd3fc,#0ea5e9)}.gls i.half{background:linear-gradient(180deg,transparent 50%,#7dd3fc 50%)}
 .firec .flame{font-size:34px;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(249,115,22,.18),rgba(239,68,68,.12));flex:none}.firec .flame.off{filter:grayscale(1);opacity:.5}.firec .fcs{margin-top:10px}
+.phc{font-size:11px;color:var(--mute);margin:-6px 2px 10px;text-align:right}.phc a{color:inherit}
 </style>
 </head>
 <body>
@@ -335,7 +336,7 @@ const DEF={people:[{id:'a',name:'Я'},{id:'b',name:'Второй'}],servings:2,n
   stores:{aldi:true,lidl:true,kaufland:true,rewe:true,penny:true,netto:true,edeka:true},maxStores:'all',budget:null,mood:70,snacks:false};
 const S={cat:{},sec:{},rec:[],deals:[],meta:{},byKey:{},settings:structuredClone(DEF),plan:null,prefs:{fav:{},rate:{}},
   checks:{},shop:[],pantry:{},mine:[],log:{},weights:{},budget:{entries:[]},tab:ls.get('tab','today'),me:ls.get('me','a'),
-  rf:{q:'',f:{}},df:{store:'all',q:'',onlyRec:true},listSeg:'buy',folders:{list:[]},hstats:{},pstats:{},later:{list:[]},logs:{},water:{},stm:0,loaded:false,hist:null,uid:null,db:null,online:false,dbNote:''};
+  rf:{q:'',f:{}},df:{store:'all',q:'',onlyRec:true},listSeg:'buy',folders:{list:[]},hstats:{},pstats:{},later:{list:[]},logs:{},water:{},photos:{},stm:0,loaded:false,hist:null,uid:null,db:null,online:false,dbNote:''};
 const R=id=>S.rec.find(r=>r.id===id)||S.mine.find(r=>r.id===id);
 const _has=(r,ks)=>r.i.some(([k])=>ks.includes(k));
 const CATS=[
@@ -477,7 +478,7 @@ VIEWS.today=()=>{const d=new Date();const day=todayDay();const L=buildList();con
   let h=`<div class="hi"><button class="av" data-open="profile" aria-label="Профиль">${esc((p.name||'?')[0].toUpperCase())}${A.level?`<i>${A.level}</i>`:''}</button><div class="sp"><div class="sub">${esc(hello().split(',')[0])} · ${DOWL[d.getDay()].toLowerCase()}, ${d.getDate()} ${MON[d.getMonth()]}</div><h1>${(()=>{const nm=p&&p.name&&!['Я','Второй'].includes(p.name)?p.name:'';return nm?'Привет, '+esc(nm):'Привет'})()} 👋</h1></div>${gear}</div>${S.dbNote?`<div class="banner">${esc(S.dbNote)}</div>`:''}`;
   h+=trackerTop();
   const m=day&&nowMeal(day);const mainSl=m&&day[m];const r=mainSl&&R(mainSl.r);
-  if(r){h+=`<div class="hero ${r.img?'phero':'grad'}" style="--h:${r.h};${r.img?`background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.65)),url('${r.img}')`:''}" data-rec="${r.id}">${r.img?'':`<div class="emo">${esc(r.e)}</div>`}
+  if(r){h+=`<div class="hero ${r.img?'phero':'grad'}" style="--h:${r.h};${r.img?`background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.65)),url('${r.ph?r.ph+'.webp':r.img}')`:''}" data-rec="${r.id}">${r.img?'':`<div class="emo">${esc(r.e)}</div>`}
     <span class="pill" style="align-self:flex-start">Сейчас · ${MEALS[m]} · ${r.s==='pp'?'🥗 ПП':'🍔 Вкусно'}${mainSl.left?' · остатки':''}</span>
     <h2>${esc(r.n)}</h2><div class="meta"><span class="pill">⏱ ${r.t} мин</span><span class="pill">🔥 ${r.k} ккал</span><span class="pill">💪 ${r.p} г</span></div>
     <div class="acts"><button class="w" data-eat="${r.id}">✓ Съел</button>${mainSl.left?'':`<button data-cookm="${r.id}">▶️ Готовить</button>`}</div></div>`;
@@ -914,7 +915,7 @@ const isLater=id=>((S.later&&S.later.list)||[]).some(x=>x.r===id);
 function missing(r){const f=(S.settings.servings||2)/r.y;return r.i.filter(([k,g])=>S.cat[k]&&S.cat[k].pk&&pg(k)<g*f*.8).map(([k])=>k)}
 function toggleLater(id){S.later=S.later||{list:[]};if(isLater(id))S.later.list=S.later.list.filter(x=>x.r!==id);else{S.later.list.push({r:id,at:Date.now(),by:S.me});S.hstats.later=(S.hstats.later||0)+1;save('home/stats',S.hstats)}save('home/later',S.later)}
 function recipeView(r){const sv=S.rv||S.settings.servings||2;const f=sv/r.y;const tot=r.i.reduce((a,[k,g])=>a+g*f/1000*bestKg(k).kg,0);
-  let h=r.img?`<div class="rhead ph" style="background-image:url('${r.img}')"></div>`:`<div class="rhead grad" style="--h:${r.h}">${esc(r.e)}</div><div class="row" style="flex-wrap:wrap;gap:6px"><span class="pill ${r.s}">${r.s==='pp'?'🥗 ПП':'🍔 Вкусно'}</span><span class="pill grey">⏱ ${r.t} мин</span>${lvPill(r)}${r.y===4?'<span class="pill grey">хватит на 2 дня</span>':''}${r.tg.includes('protein')?'<span class="pill pp">💪 много белка</span>':''}${r.mine?'<span class="pill tasty">✨ придумано</span>':''}</div>
+  const pc=r.ph&&S.photos[r.ph];let h=(r.img?`<div class="rhead ph" style="background-image:url('${r.ph?r.ph+'.webp':r.img}')"></div>${pc?`<div class="phc">Фото: ${esc(pc.a||'автор не указан')} · ${esc(pc.l)} · <a href="${esc(pc.u)}" target="_blank" rel="noopener">Wikimedia Commons</a></div>`:''}`:`<div class="rhead grad" style="--h:${r.h}">${esc(r.e)}</div>`)+`<div class="row" style="flex-wrap:wrap;gap:6px"><span class="pill ${r.s}">${r.s==='pp'?'🥗 ПП':'🍔 Вкусно'}</span><span class="pill grey">⏱ ${r.t} мин</span>${lvPill(r)}${r.y===4?'<span class="pill grey">хватит на 2 дня</span>':''}${r.tg.includes('protein')?'<span class="pill pp">💪 много белка</span>':''}${r.mine?'<span class="pill tasty">✨ придумано</span>':''}</div>
   <div class="kbju"><div><b>${r.k}</b><span>ккал</span></div><div><b>${r.p}</b><span>белки</span></div><div><b>${r.f}</b><span>жиры</span></div><div><b>${r.c}</b><span>углев.</span></div></div>
   <p class="note" style="margin-top:-4px">На 1 порцию. Цена порции ≈ <b style="color:var(--ink)">${eur(portionPrice(r))}</b> по лучшим ценам этой недели.</p>
   <button class="btn or full big" data-cookm="${r.id}" style="margin-bottom:10px">▶️ Готовить по шагам</button>
@@ -1357,7 +1358,7 @@ let splashT0=Date.now();function hideSplash(){const sp=$('#splash');if(!sp||sp.c
 setTimeout(hideSplash,6000);
 // ---------- boot
 (async()=>{try{const[c,r,d]=await Promise.all(['data/catalog.json','data/recipes.json','data/deals.json'].map(u=>fetch(u).then(x=>{if(!x.ok)throw new Error(u);return x.json()})));
-  S.cat=c.items;S.sec=c.sections;S.rec=r;S.deals=d.deals.filter(x=>x.pr>0);S.meta=d.meta;
+  S.cat=c.items;S.sec=c.sections;S.rec=r;for(const x of S.rec)if(x.ph&&!x.img)x.img=x.ph+'_s.webp';fetch('data/photos.json').then(x=>x.ok?x.json():{}).then(j=>{S.photos=j||{};}).catch(()=>{});S.deals=d.deals.filter(x=>x.pr>0);S.meta=d.meta;
   for(const x of S.deals)if(x.k&&x.kg)(S.byKey[x.k]=S.byKey[x.k]||[]).push(x);
   fetch('data/history.json').then(x=>x.ok?x.json():null).then(h=>{if(h){S.hist=h;rr()}}).catch(()=>{});
   render();connect();if(!window.claude)setTimeout(hideSplash,300);

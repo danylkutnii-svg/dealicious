@@ -65,6 +65,11 @@ for r in sorted(recipes, key=lambda r: r['k'])[:5] + sorted(recipes, key=lambda 
 
 cat = {k: dict(de=v[0], ru=v[1], sec=v[2], kc=v[3], p=v[4], f=v[5], c=v[6], pk=v[7], pack=v[8], pc=v[9], keep=v[10]) for k, v in C.items()}
 json.dump(dict(items=cat, sections=SECTIONS), open(f'{OUT}/catalog.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+RP = f'{OUT}/recipe_photos.json'  # фото блюд с Wikimedia Commons (scripts/photos/finalize.py)
+if os.path.exists(RP):
+    rp = json.load(open(RP))
+    for r in recipes:
+        if r['id'] in rp: r['ph'] = rp[r['id']]
 json.dump(recipes, open(f'{OUT}/recipes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
 for f in os.listdir(OUT): print(f, os.path.getsize(f'{OUT}/{f}'))
