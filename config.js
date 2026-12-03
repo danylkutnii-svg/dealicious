@@ -1,1 +1,1 @@
-window.DEALICIOUS_CFG={url:'https://ivsvyvznjxgchkqrpmci.supabase.co',key:'sb_publishable_OVa8Ug3xSv3BZLi3fqdGSw_ZLroWeyJ'};
+window.DEALICIOUS_CFG={url:'https://ivsvyvznjxgchkqrpmci.supabase.co',key:'sb_publishable_OVa8Ug3xSv3BZLi3fqdGSw_ZLroWeyJ',vapid:'BMAtBB9FwZumPMpYk6vSHd7yyJYwcLArvHIB3DrwO2TxtDYh-WMOyYV3eZKEpkakDuaMQTCQ8zmvXWHR2CpceM8'};

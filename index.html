@@ -807,6 +807,7 @@ function settingsView(){const st=S.settings;const dl=st.exclude.map(k=>S.cat[k]?
      <label class="fld" style="margin:0;grid-column:1/-1"><span>Активность</span><select data-pp="${i}:act"><option value="1" ${p.act==1?'selected':''}>Мало движения</option><option value="2" ${!p.act||p.act==2?'selected':''}>Тренировки 1–3 раза в неделю</option><option value="3" ${p.act==3?'selected':''}>Тренировки 3–5 раз</option><option value="4" ${p.act==4?'selected':''}>Каждый день / тяжёлый спорт</option></select></label></div>
      <div class="note" id="norm${i}" style="margin-top:8px;font-weight:600">${normText(p)}</div></div>`).join('')}
    <label class="fld"><span>Кто я на этом устройстве</span><div class="chips">${st.people.map(p=>`<button class="chip ${p.id===S.me?'on':''}" data-me="${p.id}">${esc(p.name)}</button>`).join('')}</div></label></div>
+  <div class="card"><h2>🔔 Уведомления</h2><div id="pushc">${pushCard()}</div></div>
   <button class="btn pri full" data-act="setdone" style="margin-bottom:14px">✓ Готово</button>
   <div class="card"><h2>Общий доступ</h2><p class="note" style="margin-top:0">Код вашего дома: <b style="font-size:20px;letter-spacing:2px;color:var(--ink)">${esc(window.dealiciousHouse?window.dealiciousHouse()||'':'')}</b><br>Второй человек открывает Dealicious, создаёт аккаунт и вводит этот код — после этого меню, список и кладовка общие.</p><div id="inst"></div><button class="btn full" data-act="logout" style="margin-top:12px">Выйти из аккаунта</button></div>`;
   return h}
@@ -1059,6 +1060,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.me){S.me=d.me;ls.set('me',S.me);if(S.uid&&S.db){let ch=false;for(const p of S.settings.people){const want=p.id===d.me;if(want&&p.uid!==S.uid){p.uid=S.uid;ch=true}else if(!want&&p.uid===S.uid){delete p.uid;ch=true}}if(ch){save('home/settings',S.settings);toast('Запомнил: на всех ваших устройствах это вы')}}if(sheetKind)drawSheet();render();return}
   if(d.serv){S.settings.servings=Math.max(1,Math.min(8,S.settings.servings+ +d.serv));save('home/settings',S.settings);drawSheet();render();return}
   if(d.unex){S.settings.exclude=S.settings.exclude.filter(k=>k!==d.unex);save('home/settings',S.settings);drawSheet();render();return}
+  if(d.act==='pushon'){pushOn();return}if(d.act==='pushoff'){pushOff();return}if(d.act==='pushtest'){pushTest();return}
   if(d.act==='logout'){window.dealiciousLogout&&window.dealiciousLogout();return}
   if(d.act==='setdone'){clearTimeout(ppT);save('home/settings',S.settings);closeSheet();render();toast('Сохранено');return}
   if(d.bdel){S.budget.entries=S.budget.entries.filter(x=>x.id!==d.bdel);save('home/budget',S.budget);drawSheet();return}
@@ -1117,6 +1119,7 @@ let qT=0;document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='dq'){S.df.q=t.value;clearTimeout(qT);qT=setTimeout(()=>{render();const x=$('#dq');x.focus();x.setSelectionRange(x.value.length,x.value.length)},300)}
 });
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.pu&&PU){PU[t.dataset.pu]=t.checked;puSave();navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>sub&&pushStore(sub)).catch(()=>{});return}
   if(t.id==='mrfile'&&t.files&&t.files[0]){mrSnap();resizeImg(t.files[0]).then(u=>{MR.img=u;drawSheet()}).catch(()=>toast('Не получилось открыть фото'));return}
   if(t.id==='mood'){S.settings.mood=+t.value;save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render();toast('Меню пересобрано под настроение')}
   if(t.id==='snk'){S.settings.snacks=t.checked;save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render()}
@@ -1137,6 +1140,35 @@ document.addEventListener('touchend',e=>{if(!sel)return;const dx=e.changedTouche
     el.style.transform='translateX(-120%)';el.style.opacity='0';setTimeout(()=>{if(nr)setSlot(+i,m,nr.id);toast('Заменено — список пересчитан')},200)}
   else el.style.transform=''});
 
+// ---------- push-уведомления
+let PU=(()=>{try{return JSON.parse(localStorage.getItem('push_me'))}catch(e){return null}})();
+const puSave=()=>{try{localStorage.setItem('push_me',JSON.stringify(PU))}catch(e){}};
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function epHash(ep){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ep));return[...new Uint8Array(h)].slice(0,8).map(b=>b.toString(16).padStart(2,'0')).join('')}
+function pushCard(){
+  if(!pushOK())return isIOS()&&!isStandalone()?`<p class="note" style="margin-top:0">На iPhone уведомления работают, только когда Dealicious установлен на экран «Домой»: в Safari нажмите <b>Поделиться</b> → <b>На экран «Домой»</b>, откройте приложение оттуда и включите уведомления здесь.</p>`:`<p class="note" style="margin-top:0">Этот браузер не умеет присылать уведомления. Откройте Dealicious в Chrome или Safari.</p>`;
+  if(!S.db)return`<p class="note" style="margin-top:0">Уведомления работают после входа в аккаунт.</p>`;
+  if(Notification.permission==='denied')return`<p class="note" style="margin-top:0">Уведомления запрещены для этого сайта. Разрешите их в настройках браузера или телефона и вернитесь сюда.</p>`;
+  if(!PU)return`<p class="note" style="margin-top:0">Утром — меню на день и что пора съесть, вечером — что на ужин и чего не хватает, в пн и чт — свежие скидки.</p><button class="btn pri full" data-act="pushon">🔔 Включить на этом устройстве</button>`;
+  return`${[['m','🌅 Утром, 7:10','меню на день и что скоро испортится'],['e','🌙 Вечером, 17:10','что на ужин и чего нет дома'],['d','🔥 Пн и чт утром','лучшие новые скидки']].map(([k,t,s])=>`<label class="tg"><input type="checkbox" data-pu="${k}" ${PU[k]!==false?'checked':''}> <span><b>${t}</b> <small class="note" style="display:block;margin:0">${s}</small></span></label>`).join('')}
+   <div class="row" style="margin-top:10px"><button class="btn" data-act="pushtest" style="flex:1">📨 Проверить</button><button class="btn" data-act="pushoff" style="flex:1">Выключить</button></div>`}
+async function pushStore(sub){const j=sub.toJSON();const id=await epHash(j.endpoint);PU={m:true,e:true,d:true,...(PU||{}),id,ep:j.endpoint};puSave();await save('push/'+id,{sub:j,who:S.me,m:PU.m,e:PU.e,d:PU.d,at:Date.now()})}
+async function pushOn(){try{const pm=await Notification.requestPermission();if(pm!=='granted'){toast('Уведомления не разрешены');redrawPush();return}
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(window.DEALICIOUS_CFG.vapid)});
+  await pushStore(sub);redrawPush();toast('Уведомления включены 🔔')}catch(e){console.warn(e);toast('Не получилось включить уведомления')}}
+async function pushOff(){try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
+  if(PU&&PU.id&&S.db)try{await S.db.doc('push/'+PU.id).delete()}catch(e){}PU=null;puSave();redrawPush();toast('Уведомления выключены')}
+async function pushTest(){if(!PU)return;toast('Отправляем…');try{const sb=window.__sb;const{data}=await sb.auth.getSession();const cfg=window.DEALICIOUS_CFG;
+  const r=await fetch(cfg.url+'/functions/v1/push',{method:'POST',headers:{'content-type':'application/json',apikey:cfg.key,authorization:'Bearer '+(data.session?data.session.access_token:'')},body:JSON.stringify({test:1,endpoint:PU.ep})});
+  const j=await r.json().catch(()=>({}));toast(j.sent?'Отправили — уведомление сейчас придёт':'Не дошло: выключите и включите уведомления снова')}catch(e){toast('Нет связи с сервером')}}
+function redrawPush(){const b=$('#pushc');if(b)b.innerHTML=pushCard()}
+async function pushSync(){if(!PU||!pushOK()||!S.db||Notification.permission!=='granted')return;try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(!sub){PU=null;puSave();return}if(sub.endpoint!==PU.ep)await pushStore(sub)}catch(e){}}
+setTimeout(pushSync,4000);
+function hashTab(){const h=location.hash.slice(1);if(h&&TABS.some(t=>t[0]===h)){S.tab=h;ls.set('tab',h);history.replaceState(null,'',location.pathname+location.search);if(typeof closeSheet==='function')closeSheet();render();scrollTo(0,0)}}
+addEventListener('hashchange',hashTab);setTimeout(hashTab,0);
 async function installBtn(){const box=$('#inst');if(!box)return;let dk=null;try{dk=await claude.use('desktop')}catch(e){}
   const msg=t=>`<div class="note" style="margin-top:10px">${t}</div>`;let st='';try{st=dk?await dk.install.state():''}catch(e){}
   if(st==='standalone'){box.innerHTML=msg('📱 Dealicious установлен — вы в приложении.');return}
