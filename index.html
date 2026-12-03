@@ -139,6 +139,7 @@ ol.steps{padding-left:22px;margin:8px 0}ol.steps li{margin-bottom:8px}
 .toast.on{opacity:1;transform:translate(-50%,0)}.toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px}.toast button{color:#4ade80;font-weight:800;padding:4px 2px}
 .li.pr{transition:transform .2s,background .2s}.li.pr.bad{background:rgba(239,68,68,.13);border-radius:14px;padding-left:10px;padding-right:10px;margin:2px -6px}.li.pr.bad b{color:#ef4444}.badc{border:1.5px solid rgba(239,68,68,.45)}.pill.red{background:rgba(239,68,68,.15);color:#ef4444}
 .ofline{display:block;background:none;border:0;padding:3px 0 0;color:var(--mute);font-size:12px;text-align:left;line-height:1.35}.ofline b{color:var(--pp)}.offers{display:flex;flex-direction:column;gap:6px;margin:0 0 10px 40px}.of{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:12px;background:var(--card2)}.of.nr{background:rgba(34,197,94,.1)}.of .t{flex:1;min-width:0;display:flex;flex-direction:column}.of .t b{font-size:13px}.of .t small{font-size:11px;color:var(--mute)}.of .p{text-align:right;display:flex;flex-direction:column;font-size:14px}.of .p s,.of .p small{font-size:11px;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.tools span{padding:6px 11px;border-radius:999px;background:var(--card2);font-size:13px;font-weight:700}.aftip{background:rgba(249,115,22,.1);padding:10px 12px;border-radius:12px;color:var(--ink)}.nott{flex:none;font-size:11px;font-weight:700;color:var(--mute);padding:6px 8px;border-radius:9px;background:var(--card)}
 .sbadge{display:flex;align-items:center;gap:5px;flex:none;padding:5px 9px 5px 7px;border-radius:12px;background:rgba(34,197,94,.14);border:1.5px solid rgba(34,197,94,.45);color:inherit;text-align:left;line-height:1.1}.sbadge i{font-style:normal;font-size:17px}.sbadge b{display:block;font-size:14px;color:var(--pp)}.sbadge small{display:block;font-size:10px;color:var(--mute);font-weight:700}.sbadge.sim{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.4)}.sbadge.sim b{color:#d97706}
 .scdeal{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;margin-bottom:12px;background:rgba(34,197,94,.13);border:1.5px solid rgba(34,197,94,.4)}.scdeal.sim{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}.scdeal small{color:var(--mute)}.sccart{border:1.5px solid var(--pp)}.li.pr.sw{background:linear-gradient(90deg,transparent 40%,rgba(239,68,68,.22))}
 .fig{position:relative;height:180px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
@@ -517,11 +518,26 @@ const fpN=x=>normQ(x).replace(/[^a-zа-я0-9äöüß]+/g,' ').trim();
 const favList=()=>(S.prefs.fp||[]);
 // «Филадельфия» ↔ Philadelphia: сравниваем «скелет» слова по согласным после транслитерации
 const TRL={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
-const skel=w=>[...w].map(ch=>TRL[ch]!==undefined?TRL[ch]:ch).join('').replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').replace(/ph/g,'f').replace(/ts/g,'z').replace(/ch/g,'kh').replace(/ck/g,'k').replace(/c/g,'k').replace(/w/g,'v').replace(/q/g,'k').replace(/x/g,'ks').replace(/h/g,'').replace(/[aeiouyj]/g,'').replace(/(.)\1+/g,'$1');
-function favDeals(f){const ws=fpN(f.q).split(' ').filter(w=>w.length>1);const ok=d=>S.settings.stores[d.st]!==false&&(!d.to||d.to>=today());
-  let m=ws.length?S.deals.filter(d=>ok(d)&&ws.every(w=>fpN((d.b||'')+' '+d.ti+' '+(d.ds||'')).includes(w))):[];let sim=false;
-  if(!m.length&&/[а-я]/.test(ws.join(''))){const qs=ws.filter(w=>w.length>=4).map(skel).filter(x=>x.length>=2);if(qs.length)m=S.deals.filter(d=>{if(!ok(d))return false;const ds=new Set(fpN((d.b||'')+' '+d.ti).split(' ').map(skel));return qs.every(x=>ds.has(x))})}
-  if(!m.length&&f.k){m=S.deals.filter(d=>ok(d)&&d.k===f.k);sim=m.length>0}
+const skel=w=>[...w].map(ch=>TRL[ch]!==undefined?TRL[ch]:ch).join('').replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').replace(/ph/g,'f').replace(/ts/g,'z').replace(/ch/g,'kh').replace(/ck/g,'k').replace(/c/g,'k').replace(/w/g,'v').replace(/q/g,'k').replace(/x/g,'ks').replace(/h/g,'').replace(/[yj]/g,'').replace(/(.)\1+/g,'$1');
+// русские слова → как это пишут в немецких проспектах
+const SYN=[[/^(кока)?кол[аыу]?$/,['cola','coca cola']],[/^кока$/,['coca']],[/^пепси/,['pepsi']],[/^фант/,['fanta']],[/^спрайт/,['sprite']],[/^газировк/,['cola','*limonade','fanta','sprite']],[/^лимонад/,['*limonade','zitronenlimonade']],
+ [/^вод[аыу]$/,['*wasser','mineralwasser','sprudel','tafelwasser']],[/^минерал/,['mineralwasser','sprudel']],[/^сок/,['*saft','*nektar','direktsaft']],[/^пив/,['*bier','pils','pilsener','radler']],[/^вин[оа]$/,['*wein','rotwein','weißwein','weisswein','rosé']],
+ [/^кофе/,['*kaffee','espresso','cappuccino','kaffeepads','kaffeekapseln','kaffeebohnen']],[/^ча[йюя]$/,['*tee','teebeutel']],[/^энергетик/,['energy','red bull','monster']],[/^молок/,['*milch','h-milch','frischmilch']],[/^кефир/,['kefir']],
+ [/^чипс/,['*chips','crisps','pringles']],[/^шокол/,['*schokolade','schoko']],[/^печен/,['*kekse','keks','cookies','butterkekse','gebäck']],[/^морожен/,['eiscreme','speiseeis','magnum','langnese','eis am stiel']],[/^мармелад/,['fruchtgummi','gummibärchen','haribo']],
+ [/^орех/,['nüsse','erdnüsse','mandeln','cashew','walnüsse']],[/^хлопь/,['cornflakes','flakes','cerealien']],[/^мюсли/,['müsli']],[/^кетчуп/,['ketchup']],[/^майонез/,['mayonnaise','salatcreme']],[/^горчиц/,['senf']],
+ [/^колбас/,['*wurst','salami','aufschnitt']],[/^сосис/,['würstchen','wiener','bockwurst','frankfurter']],[/^пицц/,['*pizza']],[/^сыр$/,['*käse']],[/^творог/,['*quark']],[/^йогурт/,['*joghurt','jogurt']],[/^сливк/,['*sahne']],[/^масл/,['butter','*öl']],
+ [/^хлеб/,['*brot','toast']],[/^яйц/,['*eier']],[/^круассан/,['croissant']],[/^салфет/,['taschentücher','servietten']],[/^туалетн/,['toilettenpapier']],[/^бумаг/,['toilettenpapier','küchenrolle','küchenpapier']],
+ [/^порош/,['waschmittel','vollwaschmittel']],[/^шампун/,['shampoo']],[/^гел/,['duschgel']],[/^мыл/,['*seife','flüssigseife']],[/^зубн/,['zahnpasta','zahncreme']],[/^губк/,['schwamm','schwämme']],[/^мусор/,['müllbeutel']],[/^фольг/,['alufolie']]];
+const STOPW=new Set(['и','с','для','без','по','на','в','из','the','und','mit']);
+function qWords(q){return fpN(q).split(' ').filter(w=>w.length>1&&!STOPW.has(w)).map(w=>{const alts=[w];if(/[а-я]/.test(w))for(const[re,a]of SYN)if(re.test(w))alts.push(...a);return{w,alts,sk:/[а-я]/.test(w)&&w.length>=5?skel(w):null}})}
+// слово: целиком или с коротким окончанием (kekse, eier); «*» — можно и в конце составного слова (Orangen-saft, Mineral-wasser)
+const wHit=(t,dw,txt)=>{const c=t[0]==='*';if(c)t=t.slice(1);if(t.includes(' '))return(' '+txt+' ').includes(' '+t+' ');return dw.some(x=>x===t||x.startsWith(t)&&x.length-t.length<=3&&t.length>=3||c&&t.length>=3&&x.endsWith(t))};
+const dSig=d=>d.st+'|'+(d.b||'')+'|'+d.ti;
+function favDeals(f){const ok=d=>S.settings.stores[d.st]!==false&&(!d.to||d.to>=today());const H=new Set(((S.prefs.nm||{})[normQ(f.q)])||[]);
+  const Q=qWords(f.q);let m=[];
+  if(Q.length)m=S.deals.filter(d=>{if(!ok(d)||H.has(dSig(d)))return false;const txt=fpN((d.b||'')+' '+d.ti+' '+(d.ds||''));const dw=txt.split(' ');const hs=Q.some(q=>q.sk)?new Set(fpN((d.b||'')+' '+d.ti).split(' ').map(skel)):null;
+    return Q.every(q=>q.alts.some(t=>wHit(t,dw,txt))||q.sk&&q.sk.length>=4&&hs.has(q.sk))});
+  let sim=false;if(!m.length&&f.k){m=S.deals.filter(d=>ok(d)&&d.k===f.k&&!H.has(dSig(d)));sim=m.length>0}
   m.sort((a,b)=>(a.kg&&b.kg?a.kg-b.kg:a.pr-b.pr));return{m,sim}}
 const dTo=d=>d.to?` до ${d.to.slice(8)}.${d.to.slice(5,7)}`:'';
 function favRow(f,i){const{m,sim}=favDeals(f);const d=pickBest(m);const it=d&&S.cat[d.k];const off=d?Math.round(pctOff(d)*100):0;
@@ -567,7 +583,7 @@ VIEWS.menu=()=>{const st=S.settings;let h=head('Меню на неделю',S.pl
   if(!S.plan)return h+`<div class="empty"><div class="big">🗓️</div>Меню ещё не составлено.</div>`;
   for(const[i,d]of S.plan.days.entries()){const dt=parseD(d.date);h+=`<div class="day"><h3>${DOWL[dt.getDay()]}, ${dt.getDate()} ${MON[dt.getMonth()]} <span class="pill ${d.style}">${d.style==='pp'?'ПП':'Вкусно'}</span>${d.date===today()?'<span class="pill grey">сегодня</span>':''}</h3>`;
     for(const m of['b','l','d','s']){const sl=d[m];if(!sl)continue;const r=R(sl.r);if(!r)continue;
-      h+=`<div class="slot" data-swipe="${i}:${m}">${emBox(r)}<button class="t" data-rec="${r.id}" style="text-align:left"><small>${MEALS[m]}${sl.left?' · остатки вчерашнего ужина':''}${sl.two?' · готовим на 2 дня':''}</small><b>${esc(r.n)}</b><small>${r.t} мин · ${r.k} ккал · ≈${eur(portionCost(r))}/порц.${onSale(r)?' · <span style="color:var(--pp);font-weight:700">по акции</span>':''}</small>${sl.left?'':haveTag(r)}</button>
+      h+=`<div class="slot" data-swipe="${i}:${m}">${emBox(r)}<button class="t" data-rec="${r.id}" style="text-align:left"><small>${MEALS[m]}${sl.left?' · остатки вчерашнего ужина':''}${sl.two?' · готовим на 2 дня':''}</small><b>${esc(r.n)}</b><small>${toolIcons(r)?toolIcons(r)+' ':''}${r.t} мин · ${r.k} ккал · ≈${eur(portionCost(r))}/порц.${onSale(r)?' · <span style="color:var(--pp);font-weight:700">по акции</span>':''}</small>${sl.left?'':haveTag(r)}</button>
       ${sl.left?'':`<button class="ib" data-swap="${i}:${m}" aria-label="Заменить">↻</button>`}${m==='d'&&!sl.left?`<button class="ib" data-two="${i}" aria-label="Готовим на 2 дня" style="${sl.two?'background:var(--pp2)':''}">×2</button>`:''}</div>`}
     h+=`</div>`}
   return h};
@@ -709,7 +725,7 @@ function offersBox(x){const b=shopBest(x);if(!b){return x.key&&S.cat[x.key]&&S.c
   const open=S.mexp&&S.mexp[x.id];const reg=b.reg?`обычно ${eur(b.reg)}`:x.key&&S.cat[x.key]&&S.cat[x.key].pk?`обычно ≈${eur(S.cat[x.key].pk)}/${isLiq(x.key)?'л':'кг'}`:'';
   const why=b.d!==b.cheap?` · ${esc(STORES[b.d.st]||b.d.st)} рядом, а дешевле всего ${esc(SHORT[b.cheap.st]||b.cheap.st)} ${eur(b.cheap.pr)}`:'';
   return`<button class="ofline" data-mexp="${esc(x.id)}">${reg?reg+' · ':''}${b.sim?'похожее ':''}по акции в ${b.all.length} ${b.all.length===1?'магазине':'магазинах'}${why} <b>${open?'▴':'▾'}</b></button>`}
-function offersList(x){const b=shopBest(x);if(!b||!(S.mexp&&S.mexp[x.id]))return'';return`<div class="offers">${b.all.map(d=>{const off=Math.round(pctOff(d)*100);return`<div class="of ${isNear(d.st)?'nr':''}">${stb(d.st)}<span class="t"><b>${isNear(d.st)?'📍 ':''}${esc((d.b?d.b+' ':'')+d.ti)}</b><small>${esc((d.ds||'').slice(0,60))}${d.fr>today()?` · с ${d.fr.slice(8)}.${d.fr.slice(5,7)}`:dTo(d)}</small></span><span class="p"><b>${eur(d.pr)}</b>${d.old&&d.old>d.pr?`<s>${eur(d.old)}</s>`:off>=5?`<small>−${off}%</small>`:''}</span></div>`}).join('')}</div>`}
+function offersList(x){const b=shopBest(x);if(!b||!(S.mexp&&S.mexp[x.id]))return'';return`<div class="offers">${b.all.map(d=>{const off=Math.round(pctOff(d)*100);return`<div class="of ${isNear(d.st)?'nr':''}">${stb(d.st)}<span class="t"><b>${isNear(d.st)?'📍 ':''}${esc((d.b?d.b+' ':'')+d.ti)}</b><small>${esc((d.ds||'').slice(0,60))}${d.fr>today()?` · с ${d.fr.slice(8)}.${d.fr.slice(5,7)}`:dTo(d)}</small></span><span class="p"><b>${eur(d.pr)}</b>${d.old&&d.old>d.pr?`<s>${eur(d.old)}</s>`:off>=5?`<small>−${off}%</small>`:''}</span><button class="nott" data-nm="${esc(x.id+'¦'+dSig(d))}" aria-label="Не то">не то</button></div>`}).join('')}<small class="note" style="margin:0">Нажмите «не то» — запомню и больше не покажу это для «${esc(x.name)}».</small></div>`}
 
 function saleBadge(x){const b=shopBest(x);if(!b)return'';const d=b.d;return`<button class="sbadge ${b.sim?'sim':''}" data-dq="${esc(b.sim&&x.key&&S.cat[x.key]?S.cat[x.key].ru:x.name)}" aria-label="Скидка"><i>🏷️</i><span><b>${eur(d.pr)}</b><small>${isNear(d.st)?'📍':''}${esc(SHORT[d.st]||d.st)}${b.sim?' · похоже':''}</small></span></button>`}
 function shopBestTag(x){const b=shopBest(x);if(!b)return x.key&&S.cat[x.key]&&S.cat[x.key].pk?`<small>сейчас без скидок · обычно ≈${eur(S.cat[x.key].pk)}/${isLiq(x.key)?'л':'кг'}</small>`:'';const d=b.d,off=Math.round(pctOff(d)*100);
@@ -728,7 +744,14 @@ function scInList(p,k){const L=S.plan?buildList().items.find(i=>i.key===k&&!isCh
 // ---------- 🍳 техника на кухне
 const EQ=[['oven','Духовка',/духов|противен|противн/],['blender','Блендер',/блендер/],['micro','Микроволновка',/микроволн|свч/],['toaster','Тостер',/тостер/]];
 const _eq={};function needsEq(r){if(_eq[r.id]===undefined){const t=(r.st||[]).join(' ').toLowerCase();_eq[r.id]=EQ.filter(([,,re])=>re.test(t)).map(x=>x[0])}return _eq[r.id]}
-const eqOk=r=>{const no=S.settings.noEq||[];return!no.length||!needsEq(r).some(e=>no.includes(e))};
+const eqOk=r=>{const no=S.settings.noEq||[];return!no.length||!needsEq(r).some(e=>no.includes(e)&&!(e==='oven'&&S.settings.af))};
+// на чём готовим — по тексту шагов
+const TOOLS=[['pan','🍳','Сковорода',/сковород|вок\b|обжар/],['pot','🍲','Кастрюля',/кастрюл|сотейник|ковш|отвар|сварите|варите|закипит|кипящ/],['oven','🔥','Духовка',/духов|противен|противн/],['af','♨️','Аэрогриль',/аэрогрил|аэрофрит/],
+  ['blender','🌀','Блендер',/блендер/],['micro','📡','Микроволновка',/микроволн|свч/],['toaster','🍞','Тостер',/тостер/]];
+const _tl={};function toolsOf(r){if(_tl[r.id]===undefined){const t=(r.st||[]).join(' ').toLowerCase();_tl[r.id]=TOOLS.filter(x=>x[3].test(t)).map(x=>x[0])}return _tl[r.id]}
+const useAF=r=>S.settings.af&&toolsOf(r).includes('oven');
+function toolIcons(r){const t=toolsOf(r).map(k=>k==='oven'&&useAF(r)&&(S.settings.noEq||[]).includes('oven')?'af':k);return[...new Set(t)].map(k=>TOOLS.find(x=>x[0]===k)[1]).join('')}
+function afTip(r){const t=(r.st||[]).join(' ');const m=t.match(/(\d{3})\s*(?:°|градус)/);const c=m?+m[1]:180;return`${Math.max(140,c-20)} °C${m?` вместо ${c}`:''}, время примерно на 20% меньше, переверните или встряхните на середине`}
 function pantryDel(k){const was=S.pantry[k];if(!was)return;delete S.pantry[k];del('pantry/'+k);render();if(sheetKind)drawSheet();
   toastUndo(`Удалено: ${S.cat[k]?S.cat[k].ru:(was.name||'продукт')}`,()=>{S.pantry[k]=was;save('pantry/'+k,was);render();if(sheetKind)drawSheet()})}
 function pantryAdd(k,g,name,ex){let cur=S.pantry[k];if(g>0&&cur&&cur.exp&&cur.exp<today())cur=null;let v=cur&&typeof cur.g==='number'?cur.g:(cur?0:0);v=Math.max(0,v+g);
@@ -769,7 +792,9 @@ function buyFormView(){const keys=Object.entries(S.cat).filter(([k,c])=>c.pk);re
   <label class="fld"><span>Магазин</span><select id="bfs">${Object.entries(STORES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}<option value="other">Другой</option></select></label><label class="fld"><span>Цена, € (необяз.)</span><input type="text" inputmode="decimal" id="bfp" placeholder="3,49"></label></div>
   <label class="tg"><input type="checkbox" id="bfsale"> Было по акции 🏷️</label>
   <button class="btn pri full" style="margin-top:8px">Добавить в холодильник</button></form><p class="note">Цена попадёт в бюджет, количество — в холодильник.</p><button class="btn full" data-act="scanbuy">📷 Быстрее: отсканировать штрихкоды</button>`}
-function eqNote(r){const n=needsEq(r);return n.length?`<p class="note">Понадобится: ${EQ.filter(e=>n.includes(e[0])).map(e=>e[1].toLowerCase()).join(', ')}</p>`:''}
+function eqNote(r){const T=toolsOf(r);const noOven=(S.settings.noEq||[]).includes('oven');const list=T.map(k=>k==='oven'&&useAF(r)&&noOven?'af':k);
+  return(T.length?`<div class="tools">${[...new Set(list)].map(k=>{const x=TOOLS.find(y=>y[0]===k);return`<span>${x[1]} ${x[2]}</span>`}).join('')}</div>`:'')+(useAF(r)?`<p class="note aftip">♨️ ${noOven?'Готовим в аэрогриле':'Можно в аэрогриле'}: ${afTip(r)}. Большие формы (лазанья, пирог) — частями.</p>`:'')}
+function eqNoteOld(r){const n=needsEq(r);return n.length?`<p class="note">Понадобится: ${EQ.filter(e=>n.includes(e[0])).map(e=>e[1].toLowerCase()).join(', ')}</p>`:''}
 function pitemView(k){const c=S.cat[k],p=S.pantry[k];if(!p)return'<p class="empty">Уже нет.</p>';const g=typeof p.g==='number'?p.g:'';
   return`<form id="pqf" data-k="${esc(k)}"><label class="fld"><span>Сколько осталось, ${UL(k)}${c&&c.pc?` (1 шт. ≈ ${c.pc} г)`:''}${isLiq(k)?' · можно «1,5 л»':''}</span><input type="text" inputmode="decimal" id="pqv" value="${g}" placeholder="например 500"></label>
   <div class="chips">${[-50,-100,-250,'+100','+250','+500'].map(v=>`<button type="button" class="chip" data-padj="${v}">${v} ${UL(k)}</button>`).join('')}</div>
@@ -1011,7 +1036,7 @@ function settingsView(){const st=S.settings;const dl=st.exclude.map(k=>S.cat[k]?
   <div class="card"><h2>Ограничения</h2><label class="tg"><input type="checkbox" data-set="noPork" ${st.noPork?'checked':''}> Без свинины</label><label class="tg"><input type="checkbox" data-set="noFish" ${st.noFish?'checked':''}> Без рыбы и морепродуктов</label>
    <label class="fld" style="margin-top:8px"><span>Нелюбимые продукты</span><form id="exf" class="row"><input type="text" id="exi" list="catl2" placeholder="например: грибы" aria-label="Нелюбимый продукт"><button class="btn sm">＋</button></form><datalist id="catl2">${Object.values(S.cat).map(c=>`<option value="${esc(c.ru)}">`).join('')}</datalist></label>
    <div class="chips">${st.exclude.map((k,i)=>`<button class="chip" data-unex="${esc(k)}">${esc(dl[i])} ✕</button>`).join('')}</div></div>
-  <div class="card"><h2>🍳 Что есть на кухне</h2><p class="note" style="margin-top:-4px">Снимите галочку — рецепты, где это нужно, пропадут из меню и поиска.</p>${EQ.map(([k,n])=>`<label class="tg"><input type="checkbox" data-eq="${k}" ${(st.noEq||[]).includes(k)?'':'checked'}> ${n}</label>`).join('')}<p class="note" style="margin-bottom:0">Плита есть всегда. Без духовки: ${allRec().filter(r=>needsEq(r).includes('oven')).length} рецептов скроется.</p></div>
+  <div class="card"><h2>🍳 Что есть на кухне</h2><p class="note" style="margin-top:-4px">Снимите галочку — рецепты, где это нужно, пропадут из меню и поиска.</p>${EQ.map(([k,n])=>`<label class="tg"><input type="checkbox" data-eq="${k}" ${(st.noEq||[]).includes(k)?'':'checked'}> ${n}</label>`).join('')}<label class="tg"><input type="checkbox" data-af ${st.af?'checked':''}> Аэрогриль ♨️</label><p class="note" style="margin-bottom:0">Плита (сковорода и кастрюля) есть всегда. ${st.af?'С аэрогрилем рецепты из духовки остаются — в рецепте подскажу температуру и время.':`Без духовки: ${allRec().filter(r=>needsEq(r).includes('oven')).length} рецептов скроется (с аэрогрилем — останутся).`}</p></div>
   <div class="card"><h2>📍 Ближайшие магазины</h2><p class="note" style="margin-top:-4px">Их акции покажу первыми. Если там скидки нет, а в другом магазине есть — покажу другой.</p><div class="chips">${Object.entries(STORES).map(([k,v])=>`<button class="chip ${(st.near||[]).includes(k)?'on':''}" data-near="${k}">${(st.near||[]).includes(k)?'📍 ':''}${esc(v)}</button>`).join('')}</div></div>
   <div class="card"><h2>Магазины</h2>${Object.entries(STORES).map(([k,v])=>`<label class="tg"><input type="checkbox" data-store="${k}" ${st.stores[k]!==false?'checked':''}> ${stb(k)} ${esc(v)}</label>`).join('')}</div>
   <div class="card"><h2>Бюджет</h2><input type="number" id="bud" value="${st.budget||''}" placeholder="Лимит на месяц, €" inputmode="numeric" aria-label="Лимит на месяц"></div>
@@ -1296,6 +1321,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.scanagain!==undefined){SC.code='';SC.prod=null;SC.err='';drawSheet();return}
   if(d.act==='fridge'){S.listSeg='home';S.tab='list';ls.set('tab','list');closeSheet();render();scrollTo(0,0);return}
   if(d.act==='stats'){S.stm=0;openSheet('stats');return}
+  if(d.nm){const[id,sig]=d.nm.split('¦');const x=S.shop.find(y=>y.id===id);if(!x)return;const key=normQ(x.name);S.prefs.nm=S.prefs.nm||{};S.prefs.nm[key]=(S.prefs.nm[key]||[]).concat(sig).slice(-60);save('home/prefs',S.prefs);render();
+    toastUndo('Запомнил: это не «'+x.name+'»',()=>{S.prefs.nm[key]=(S.prefs.nm[key]||[]).filter(z=>z!==sig);save('home/prefs',S.prefs);render()});return}
   if(d.mexp){S.mexp=S.mexp||{};S.mexp[d.mexp]=!S.mexp[d.mexp];render();return}
   if(d.near){const n=new Set(S.settings.near||[]);n.has(d.near)?n.delete(d.near):n.add(d.near);S.settings.near=[...n];save('home/settings',S.settings);drawSheet();render();return}
   if(d.dq){S.df.q=d.dq;S.df.onlyRec=false;S.tab='deals';ls.set('tab','deals');render();scrollTo(0,0);return}
@@ -1453,6 +1480,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='mbud'){const v=parseFloat(String(t.value).replace(',','.'));S.settings.mbudget=v>0?Math.round(v):0;save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render();toast(v>0?`Меню подогнано под ${Math.round(v)} € в неделю`:'Без лимита бюджета');return}
   if(t.id==='focus'){S.settings.focus=t.value;save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render();toast(t.value?'Меню пересобрано с упором на папку':'Меню пересобрано')}
   if(t.id==='onlyrec'){S.df.onlyRec=t.checked;render()}
+  if(t.dataset.af!==undefined&&t.matches('[data-af]')){S.settings.af=t.checked;save('home/settings',S.settings);if((S.settings.noEq||[]).includes('oven')){S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan)}if(sheetKind)drawSheet();render();toast(t.checked?'♨️ Аэрогриль добавлен — подскажу режимы в рецептах':'Аэрогриль убран');return}
   if(t.dataset.eq){const no=new Set(S.settings.noEq||[]);t.checked?no.delete(t.dataset.eq):no.add(t.dataset.eq);S.settings.noEq=[...no];save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render();toast(t.checked?'Рецепты вернулись':'Меню пересобрано без этого');return}
   if(t.dataset.set){S.settings[t.dataset.set]=t.checked;save('home/settings',S.settings);render()}
   if(t.dataset.store){S.settings.stores[t.dataset.store]=t.checked;save('home/settings',S.settings);render()}
