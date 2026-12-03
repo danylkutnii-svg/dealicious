@@ -244,6 +244,11 @@ nav.tabs button.on{color:var(--pp)}nav.tabs button.on svg{transform:translateY(-
 .hb{display:flex;flex-direction:column;gap:8px}.hbr{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;font-size:13px}.hbr span{font-weight:700;color:var(--mute)}
 .hbr div{height:12px;border-radius:9px;background:var(--card2);overflow:hidden}.hbr i{display:block;height:100%;border-radius:9px}.hbr b{font-variant-numeric:tabular-nums}
 .ppbar{height:10px;border-radius:9px;background:var(--tasty);overflow:hidden;margin-top:14px}.ppbar i{display:block;height:100%;background:var(--pp)}
+/* scanner */
+.scbox{position:relative;border-radius:24px;overflow:hidden;background:#000;aspect-ratio:4/3;margin-bottom:10px}.scbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scframe{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border:3px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}.scframe:after{content:'';position:absolute;left:6%;right:6%;top:50%;height:2px;background:#ef4444;box-shadow:0 0 12px #ef4444;animation:scan 1.6s ease-in-out infinite}
+@keyframes scan{0%,100%{transform:translateY(-28px)}50%{transform:translateY(28px)}}
+.scp{display:flex;gap:14px;align-items:center;margin-bottom:6px}.scp img{width:84px;height:84px;object-fit:contain;border-radius:16px;background:#fff;flex:none}.scp b{display:block;font-size:18px}.scp small{color:var(--mute)}
 #gate{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:max(40px,env(safe-area-inset-top)) 18px 40px}
 #gate .gbox{width:100%;max-width:420px}
 </style>
@@ -824,6 +829,7 @@ function drawSheet(){const sh=$('#sheet');let t='',b='';
   else if(sheetKind==='invent'){t='Придумай рецепт';b=inventView()}
   else if(sheetKind==='myrec'){t=MR&&MR.id?'Изменить рецепт':'Свой рецепт';b=myRecView()}
   else if(sheetKind==='profile'){t='Профиль';b=profileView()}
+  else if(sheetKind==='scan'){t='Сканер';b=scanView()}
   else if(sheetKind==='stats'){t='Статистика';b=statsView()}
   else if(sheetKind==='buyform'){t='Купил';b=buyFormView()}
   else if(sheetKind==='pitem'){const c=S.cat[sheetArg];t=esc(c?c.ru:(S.pantry[sheetArg]||{}).name||'Продукт');b=pitemView(sheetArg)}
@@ -836,9 +842,9 @@ function drawSheet(){const sh=$('#sheet');let t='',b='';
   else if(sheetKind==='cookhome'){t='Из того, что есть';const list=allRec().filter(allowed).map(r=>({r,c:homeCover(r)})).filter(x=>x.c>0).sort((a,b)=>b.c-a.c).slice(0,20);
     b=list.length?`<div class="list">${list.map(({r,c})=>`<button class="li" data-rec="${r.id}" style="text-align:left">${emBox(r,48)}<div class="t"><b>${esc(r.n)}</b><small>есть ${Math.round(c*100)}% продуктов · ${r.t} мин</small></div></button>`).join('')}</div>`:'<p class="empty">Добавьте продукты в кладовку.</p>'}
   sh.innerHTML=`<div class="grab"><h2>${t}</h2><button class="ib" data-close aria-label="Закрыть">✕</button></div>${b}`;
-  if(sheetKind==='settings'||sheetKind==='more')installBtn();if(sheetKind==='sport'){const f=$('#wfig');if(f)drawWeight(f)}}
+  if(sheetKind==='settings'||sheetKind==='more')installBtn();if(sheetKind==='scan'&&!SC.code)setTimeout(startScan,50);if(sheetKind==='sport'){const f=$('#wfig');if(f)drawWeight(f)}}
 const FEM=['⭐','🔥','💚','🧪','🎉','👶','🏋️','🥡','🍷','🎄','🌞','💸'];let nfE=0,nfFor=null;
-function closeSheet(){sheetKind=null;S.rv=null;$('#shade').classList.remove('on');$('#sheet').classList.remove('on')}
+function closeSheet(){if(sheetKind==='scan')stopScan();sheetKind=null;S.rv=null;$('#shade').classList.remove('on');$('#sheet').classList.remove('on')}
 
 // ---------- own recipe form
 const MREM=['🍲','🥘','🍝','🥗','🍳','🥩','🍗','🐟','🍕','🥞','🥟','🌮','🍜','🍛','🥧','🍰','🥙','🍔','🫕','🥪'];
@@ -861,6 +867,38 @@ function mrCollect(){const items=[];document.querySelectorAll('.mrrow').forEach(
 function mrKbju(items){const n=x=>items.reduce((a,[k,g])=>a+(S.cat[k][x]||0)*g/100,0)/2;const k=n('kc');const y=k>950?4:2;const f=2/y;return{y,k:Math.round(k*f),p:Math.round(n('p')*f),f:Math.round(n('f')*f),c:Math.round(n('c')*f)}}
 function resizeImg(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=720;let w=im.width,h=im.height;const sc=Math.min(1,M/Math.max(w,h));w=Math.round(w*sc);h=Math.round(h*sc);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);ok(c.toDataURL('image/jpeg',.72))};im.onerror=no;im.src=fr.result};fr.onerror=no;fr.readAsDataURL(file)})}
 function mrSnap(){if(!MR||!$('#mrf'))return;MR.n=$('#mrn').value;MR.t=$('#mrt').value;MR.lv=+$('#mrlv').value;MR.st=$('#mrst').value.split('\n');MR.i=[];document.querySelectorAll('.mrrow').forEach(row=>{MR.i.push([findKey(row.querySelector('.mrk').value),row.querySelector('.mrg').value])})}
+// ---------- barcode scanner
+const BCMAP=[[/eier\b|\beggs?\b|en:eggs/,'egg'],[/h-?milch|vollmilch|frischmilch|en:milks/,'milk'],[/butter\b|en:butters/,'butter'],[/skyr/,'skyr'],[/griech/,'greekyog'],[/joghurt|en:yogurts/,'yogurt'],[/magerquark|speisequark|\bquark/,'quark'],[/körniger frischkäse|hüttenkäse|cottage/,'cottage'],[/frischkäse|cream-cheese/,'creamch'],
+ [/mozzarella/,'mozz'],[/feta|hirtenkäse/,'feta'],[/gouda|emmentaler|reibekäse|en:grated-cheese/,'gouda'],[/parmesan|grana padano/,'parmesan'],[/halloumi|grillkäse/,'halloumi'],[/ricotta/,'ricotta'],[/mascarpone/,'mascarp'],[/cheddar/,'cheddar'],[/camembert|brie/,'camembert'],
+ [/schlagsahne/,'cream'],[/kochsahne|cremefine|cuisine/,'cookcream'],[/schmand|saure sahne|crème fraîche/,'sourcream'],[/hähnchenbrust|chicken-breast/,'chicken'],[/putenbrust|turkey/,'turkey'],[/rinderhack/,'beefmince'],[/hackfleisch/,'mince'],[/bacon|speck/,'bacon'],[/wiener|würstchen|bockwurst/,'sausage'],[/schinken/,'ham'],[/salami/,'salami'],
+ [/lachs|salmon/,'salmon'],[/thunfisch|tuna/,'tuna'],[/garnelen|shrimp/,'shrimp'],[/fischstäbchen/,'fishsticks'],[/seelachs|alaska/,'fishwhite'],[/tofu/,'tofu'],[/basmati/,'basmati'],[/\breis\b|en:rices/,'rice'],[/vollkorn.*(nudel|spaghetti|penne)/,'wholepasta'],[/spaghetti|penne|fusilli|nudeln|en:pastas/,'pasta'],[/lasagne/,'lasagna'],[/gnocchi/,'gnocchi'],[/tortellini|tortelloni|ravioli/,'tortell'],
+ [/haferflocken|oat-flakes/,'oats'],[/mehl\b|en:flours/,'flour'],[/zucker\b|en:sugars/,'sugar'],[/honig|honey/,'honey'],[/linsen/,'lentils'],[/kichererbsen/,'chickpeas'],[/kidney/,'kidney'],[/mais\b|corn/,'corn'],[/passiert|passata/,'passata'],[/gehackte tomaten|tomaten.*stück/,'tomcan'],[/tomatenmark/,'tompaste'],[/kokosmilch/,'coconut'],[/pesto/,'pesto'],
+ [/olivenöl|rapsöl|sonnenblumenöl/,'oil'],[/sojasauce|sojasoße/,'soy'],[/senf\b/,'mustard'],[/mayonnaise/,'mayo'],[/ketchup/,'ketchup'],[/erdnussbutter|erdnusscreme/,'pb'],[/zartbitter/,'choco'],[/whey|protein.*pulver/,'protein'],[/oliven\b/,'olives'],[/gewürzgurken/,'pickles'],[/sauerkraut/,'sauerkraut'],
+ [/toast/,'toast'],[/tortilla|wraps/,'wrap'],[/burger.*brötchen|buns/,'buns'],[/pizzateig/,'pizzadough'],[/blätterteig/,'puff'],[/vollkornbrot|roggenbrot|brot\b/,'bread'],[/pelmeni/,'pelmeni'],[/nuggets/,'nuggets'],[/pizza/,'tkpizza'],[/pommes|frites/,'fries'],[/erbsen/,'peas'],[/rahmspinat|spinat/,'tkspinach'],[/beeren/,'tkberries'],[/gemüse/,'tkveg'],[/quinoa/,'quinoa'],[/mie-?nudeln/,'mie'],[/reisnudeln/,'ricenood'],[/grieß/,'semolina'],[/bulgur/,'bulgur'],[/couscous/,'couscous'],[/ananas/,'pineapple']];
+function bcKey(prod){const t=[prod.product_name_de,prod.product_name,(prod.categories_tags||[]).join(' ')].filter(Boolean).join(' ').toLowerCase();for(const[re,k]of BCMAP)if(re.test(t)&&S.cat[k])return k;return null}
+let SC={stream:null,reader:null,prod:null,code:'',busy:false,err:''};
+function loadZX(){return window.ZXing?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/zxing.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function startScan(){stopScan();SC.err='';const v=$('#scv');if(!v)return;
+  try{if('BarcodeDetector' in window){const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});SC.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});v.srcObject=SC.stream;await v.play();
+      const loop=async()=>{if(!SC.stream||sheetKind!=='scan')return;try{const r=await det.detect(v);if(r&&r[0]){gotCode(r[0].rawValue);return}}catch(e){}requestAnimationFrame(loop)};loop()}
+    else{await loadZX();const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);SC.reader=new ZXing.BrowserMultiFormatReader(hints,300);
+      await SC.reader.decodeFromConstraints({video:{facingMode:'environment'},audio:false},v,(res)=>{if(res&&sheetKind==='scan')gotCode(res.getText())})}}
+  catch(e){SC.err=/Permission|NotAllowed/i.test(String(e&&e.name||e))?'Нет доступа к камере. Разрешите камеру для Dealicious в настройках телефона или введите код вручную.':'Камера недоступна. Введите цифры под штрихкодом вручную.';const x=$('#scerr');if(x){x.textContent=SC.err;x.hidden=false}}}
+function stopScan(){try{SC.reader&&SC.reader.reset()}catch(e){}SC.reader=null;if(SC.stream){SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null}}
+async function gotCode(code){code=String(code).replace(/\D/g,'');if(!code||SC.busy)return;stopScan();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}SC.code=code;SC.busy=true;SC.prod=null;SC.err='';drawSheet();
+  const cache=ls.get('bc_cache',{});let prod=cache[code];
+  if(!prod){try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_de,brands,quantity,product_quantity,nutriments,categories_tags,image_front_small_url`);const j=await r.json();if(j&&j.status===1&&j.product){prod=j.product;cache[code]=prod;ls.set('bc_cache',cache)}}catch(e){SC.err='Нет интернета — не смог найти товар.'}}
+  SC.busy=false;SC.prod=prod||null;if(!prod&&!SC.err)SC.err='Товар не найден в базе Open Food Facts. Можно записать вручную.';S.hstats.scan=(S.hstats.scan||0)+1;save('home/stats',S.hstats);drawSheet()}
+function scanView(){if(SC.busy)return`<div class="empty"><div class="big">🔎</div>Ищу товар ${esc(SC.code)}…</div>`;
+  if(SC.code){const p=SC.prod;if(!p)return`<div class="banner">${esc(SC.err)}</div><button class="btn pri full" data-scanagain>📷 Сканировать снова</button><button class="btn full" data-act="buyform" style="margin-top:10px">Записать покупку вручную</button>`;
+    const n=p.nutriments||{};const kc=Math.round(n['energy-kcal_100g']||(n['energy_100g']?n['energy_100g']/4.184:0));const pr=Math.round((n.proteins_100g||0)*10)/10;const name=p.product_name_de||p.product_name||'Товар';const k=bcKey(p);const pq=Math.round(+p.product_quantity||0)||'';
+    return`<div class="scp">${p.image_front_small_url?`<img src="${esc(p.image_front_small_url)}" alt="">`:'<div class="big">📦</div>'}<div><b>${esc(name)}</b><small>${esc(p.brands||'')}${p.quantity?' · '+esc(p.quantity):''}</small>${k?`<span class="pill pp" style="margin-top:6px">→ ${esc(S.cat[k].ru)}</span>`:''}</div></div>
+     <div class="kbju"><div><b>${kc||'—'}</b><span>ккал/100г</span></div><div><b>${pr||'—'}</b><span>белок</span></div><div><b>${Math.round(n.fat_100g||0)}</b><span>жиры</span></div><div><b>${Math.round(n.carbohydrates_100g||0)}</b><span>углев.</span></div></div>
+     <div class="card"><h2>Съел</h2><form id="scef" class="row"><input type="text" inputmode="numeric" id="scg" placeholder="граммы" value="${pq&&pq<=400?pq:100}" aria-label="Граммы"><button class="btn pri">＋ Записать</button></form></div>
+     <div class="card"><h2>В холодильник</h2><form id="scpf" class="row"><input type="text" inputmode="numeric" id="scq" placeholder="граммы" value="${pq||''}" aria-label="Сколько граммов"><button class="btn or">🧊 Добавить</button></form><p class="note" style="margin-bottom:0">${k?'Попадёт как «'+esc(S.cat[k].ru)+'» — будет учитываться в списке покупок и рецептах.':'Попадёт отдельным продуктом.'}</p></div>
+     <button class="btn full" data-scanagain>📷 Сканировать ещё</button>`}
+  return`<div class="scbox"><video id="scv" playsinline muted autoplay></video><div class="scframe"></div></div><p class="note" style="text-align:center">Наведите камеру на штрихкод упаковки</p><p class="banner" id="scerr" ${SC.err?'':'hidden'}>${esc(SC.err)}</p>
+   <form id="scmf" class="row"><input type="text" inputmode="numeric" id="scm" placeholder="или введите цифры: 4001234567890" aria-label="Штрихкод"><button class="btn">Найти</button></form>`}
 // invent
 let inv={busy:false,res:null,err:''};
 function inventView(){if(inv.busy)return`<div class="empty"><div class="big">👩‍🍳</div><p id="invtxt">Сочиняю блюдо…</p></div>`;
@@ -908,6 +946,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.mrm){mrSnap();MR.m=MR.m.includes(d.mrm)?MR.m.filter(x=>x!==d.mrm):MR.m.concat(d.mrm);drawSheet();return}
   if(d.mradd!==undefined){$('#mrrows').insertAdjacentHTML('beforeend',mrRow(null,''));const ins=document.querySelectorAll('.mrk');ins[ins.length-1].focus();return}
   if(d.mrdel!==undefined){t.closest('.mrrow').remove();return}
+  if(d.act==='scan'){SC={stream:null,reader:null,prod:null,code:'',busy:false,err:''};openSheet('scan');return}
+  if(d.scanagain!==undefined){SC.code='';SC.prod=null;SC.err='';drawSheet();return}
   if(d.stm){S.stm=Math.min(0,S.stm+ +d.stm);drawSheet();return}
   if(d.cookm){openCook(d.cookm);return}
   if(d.cmx!==undefined){closeCook();return}
@@ -985,6 +1025,11 @@ function setSlot(i,m,id){const day=S.plan.days[i];day[m]={r:id};const r=R(id);if
 function addShop(name,key){const id=uid();const x={name,key:key||null,done:false,at:Date.now()};S.shop.push({id,...x});save('shop/'+id,x);render()}
 const findKey=v=>{v=v.trim().toLowerCase();if(!v)return null;for(const[k,c]of Object.entries(S.cat))if(c.ru.toLowerCase()===v||c.de.toLowerCase()===v)return k;for(const[k,c]of Object.entries(S.cat))if(c.ru.toLowerCase().includes(v)||c.de.toLowerCase().includes(v))return k;return null};
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.id==='scmf'){const v=$('#scm').value.replace(/\D/g,'');if(v.length>=8)gotCode(v);else toast('Введите 8–13 цифр');return}
+  if(f.id==='scef'||f.id==='scpf'){const p=SC.prod;if(!p)return;const g=parseFloat(String($(f.id==='scef'?'#scg':'#scq').value).replace(',','.'));if(!(g>0))return toast('Укажите граммы');const n=p.nutriments||{};const name=p.product_name_de||p.product_name||'Товар';
+    if(f.id==='scef'){const kc=(n['energy-kcal_100g']||(n['energy_100g']?n['energy_100g']/4.184:0))*g/100;const pr=(n.proteins_100g||0)*g/100;S.log[S.me]=(S.log[S.me]||[]).concat({n:name+' · '+Math.round(g)+' г',k:Math.round(kc),p:Math.round(pr)});save('log/'+today(),S.log);bumpEat(S.me,null);toast(`+${Math.round(kc)} ккал, +${Math.round(pr)} г белка`)}
+    else{const k=bcKey(p);if(k)pantryAdd(k,g);else pantryAdd('b'+SC.code,g,name);S.hstats.buys=(S.hstats.buys||0)+1;save('home/stats',S.hstats);toast('В холодильнике: '+(k?S.cat[k].ru:name))}
+    closeSheet();render();return}
   if(f.id==='mrf'){const n=$('#mrn').value.trim();const items=mrCollect();const st=$('#mrst').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.slice(0,400)).slice(0,20);
     if(!n)return toast('Введите название');if(items.length<1)return toast('Добавьте хотя бы один продукт из списка');if(!st.length)return toast('Напишите, как готовить');
     const kb=mrKbju(items);const ms=MR.m.length?MR.m:['d'];const id=MR.id||('m'+uid());const r={id,n:n.slice(0,80),e:MR.e||'🍲',s:MR.s==='tasty'?'tasty':'pp',m:ms,t:Math.min(600,Math.max(1,parseInt($('#mrt').value)||30)),i:items,st,...kb,lv:+$('#mrlv').value||2,tg:[],h:MR.s==='tasty'?30:150,mine:true,by:S.me};
