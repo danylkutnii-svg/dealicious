@@ -11,6 +11,14 @@ FISH = {'salmon', 'fishwhite', 'tuna', 'shrimp', 'fishsticks', 'mussels', 'herri
 HUES = {'pp': [150, 170, 120, 190, 95], 'tasty': [25, 35, 12, 45, 340]}
 
 recipes, seen, errs = [], set(), []
+# Подробные шаги поверх исходных: steps_*.txt, строки «название | шаг / шаг»
+STEPS = {}
+for fn in sorted(os.listdir(D)):
+    if fn.startswith('steps_') and fn.endswith('.txt'):
+        for line in open(os.path.join(D, fn), encoding='utf8'):
+            line = line.strip()
+            if not line or line.startswith('#'): continue
+            nm, st = line.split('|', 1); STEPS[nm.strip()] = st.strip()
 for fn in ['r%d.txt' % i for i in range(1, 13)]:
     p = os.path.join(D, fn)
     if not os.path.exists(p): continue
@@ -21,6 +29,7 @@ for fn in ['r%d.txt' % i for i in range(1, 13)]:
         if len(parts) not in (7, 8): errs.append(f'{fn}:{ln} parts={len(parts)}'); continue
         lv = int(parts.pop()) if len(parts) == 8 else 0
         name, emoji, style, meals, mins, ing, steps = parts
+        steps = STEPS.pop(name, steps)
         if name in seen: errs.append(f'dup {name}'); continue
         seen.add(name)
         items = []
@@ -46,6 +55,7 @@ for fn in ['r%d.txt' % i for i in range(1, 13)]:
             st=[x.strip() for x in steps.split(' / ')], y=y, k=round(kcal), p=round(pr), f=round(fat), c=round(carb), tg=tags, h=h))
         if lv: recipes[-1]['lv'] = lv
 
+errs += [f'steps for unknown recipe: {n}' for n in STEPS]
 print('recipes', len(recipes), 'errors', len(errs)); print('\n'.join(errs[:40]))
 from collections import Counter
 print(Counter(r['s'] for r in recipes), Counter(m for r in recipes for m in r['m']))
