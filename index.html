@@ -289,6 +289,13 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.toast{bottom:calc(
 .kb4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.kb4 b{display:block;font-size:22px;letter-spacing:-.5px}.kb4 small{color:var(--mute);font-size:12px}
 .lnk{background:none;border:0;padding:0;color:var(--pp);font:inherit;text-decoration:underline;cursor:pointer}
 .ecic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--card2);flex:none}.ecgo{background:linear-gradient(135deg,rgba(34,197,94,.10),rgba(34,197,94,.02))}
+.wrow{display:flex;align-items:center;gap:10px;margin-top:16px;position:relative;z-index:1}.wrow b{font-size:13px;white-space:nowrap}.wbar{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}.wbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7dd3fc,#0ea5e9);transition:width .5s}
+.wbtn{min-height:34px;padding:0 12px;border-radius:99px;background:rgba(56,189,248,.2);color:#bae6fd;font-weight:800;font-size:13px;border:1px solid rgba(125,211,252,.35)}
+.frow{display:flex;align-items:center;gap:8px;margin-top:12px;position:relative;z-index:1;flex-wrap:wrap}.fire{font-weight:900;font-size:15px;padding:5px 11px;border-radius:99px;background:linear-gradient(135deg,#f97316,#ef4444);color:#fff;box-shadow:0 6px 16px -6px rgba(239,68,68,.7)}.fire.off{background:rgba(255,255,255,.12);box-shadow:none;filter:grayscale(1)}
+.fcs{display:flex;gap:5px;flex-wrap:wrap}.fc{font-size:12px;font-weight:700;padding:4px 8px;border-radius:99px;background:rgba(127,127,127,.16);opacity:.65}.fc.on{opacity:1;background:rgba(34,197,94,.22)}.fc.on:after{content:' ✓'}
+.sugg{display:block;width:100%;text-align:left;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);color:#e2e8f0;font-weight:600;font-size:13px;position:relative;z-index:1}
+.gls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.gls i{width:20px;height:26px;border:2px solid #7dd3fc;border-top:0;border-radius:3px 3px 7px 7px;background:transparent}.gls i.on{background:linear-gradient(180deg,#7dd3fc,#0ea5e9)}.gls i.half{background:linear-gradient(180deg,transparent 50%,#7dd3fc 50%)}
+.firec .flame{font-size:34px;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(249,115,22,.18),rgba(239,68,68,.12));flex:none}.firec .flame.off{filter:grayscale(1);opacity:.5}.firec .fcs{margin-top:10px}
 </style>
 </head>
 <body>
@@ -328,7 +335,7 @@ const DEF={people:[{id:'a',name:'Я'},{id:'b',name:'Второй'}],servings:2,n
   stores:{aldi:true,lidl:true,kaufland:true,rewe:true,penny:true,netto:true,edeka:true},maxStores:'all',budget:null,mood:70,snacks:false};
 const S={cat:{},sec:{},rec:[],deals:[],meta:{},byKey:{},settings:structuredClone(DEF),plan:null,prefs:{fav:{},rate:{}},
   checks:{},shop:[],pantry:{},mine:[],log:{},weights:{},budget:{entries:[]},tab:ls.get('tab','today'),me:ls.get('me','a'),
-  rf:{q:'',f:{}},df:{store:'all',q:'',onlyRec:true},listSeg:'buy',folders:{list:[]},hstats:{},pstats:{},later:{list:[]},logs:{},stm:0,loaded:false,hist:null,uid:null,db:null,online:false,dbNote:''};
+  rf:{q:'',f:{}},df:{store:'all',q:'',onlyRec:true},listSeg:'buy',folders:{list:[]},hstats:{},pstats:{},later:{list:[]},logs:{},water:{},stm:0,loaded:false,hist:null,uid:null,db:null,online:false,dbNote:''};
 const R=id=>S.rec.find(r=>r.id===id)||S.mine.find(r=>r.id===id);
 const _has=(r,ks)=>r.i.some(([k])=>ks.includes(k));
 const CATS=[
@@ -424,8 +431,8 @@ const fmtQ=(k,g)=>{const it=S.cat[k];if(isLiq(k))return g>=1000?(Math.round(g/10
 const W={};
 async function save(path,data){if(!S.db){localSave();return}const p=(W[path]||Promise.resolve()).then(()=>S.db.doc(path).set(data)).catch(e=>{if(e&&e.code==='quota_exceeded')toast('База заполнена: удалите старые записи');else if(e&&e.code==='invalid_argument'){toast('Не сохранилось — проверьте интернет')}});W[path]=p;return p}
 async function del(path){if(!S.db){localSave();return}try{await S.db.doc(path).delete()}catch(e){}}
-function localSave(){ls.set('local',{settings:S.settings,plan:S.plan,prefs:S.prefs,checks:S.checks,shop:S.shop,pantry:S.pantry,mine:S.mine,log:S.log,weights:S.weights,budget:S.budget,folders:S.folders,later:S.later})}
-function localLoad(){const l=ls.get('local',null);if(!l)return;Object.assign(S,{settings:{...DEF,...l.settings},plan:l.plan,prefs:l.prefs||S.prefs,checks:l.checks||{},shop:l.shop||[],pantry:l.pantry||{},mine:l.mine||[],log:l.log||{},weights:l.weights||{},budget:l.budget||{entries:[]},folders:l.folders||{list:[]},later:l.later||{list:[]}})}
+function localSave(){ls.set('local',{settings:S.settings,plan:S.plan,prefs:S.prefs,checks:S.checks,shop:S.shop,pantry:S.pantry,mine:S.mine,log:S.log,weights:S.weights,budget:S.budget,folders:S.folders,later:S.later,water:S.water})}
+function localLoad(){const l=ls.get('local',null);if(!l)return;Object.assign(S,{settings:{...DEF,...l.settings},plan:l.plan,prefs:l.prefs||S.prefs,checks:l.checks||{},shop:l.shop||[],pantry:l.pantry||{},mine:l.mine||[],log:l.log||{},weights:l.weights||{},budget:l.budget||{entries:[]},folders:l.folders||{list:[]},later:l.later||{list:[]},water:l.water||{}})}
 let rT=0;const rr=()=>{cancelAnimationFrame(rT);rT=requestAnimationFrame(render)};
 function autoMe(){if(!S.uid)return;const p=(S.settings.people||[]).find(x=>x.uid===S.uid);if(p&&S.me!==p.id){S.me=p.id;ls.set('me',S.me)}}
 async function whoAmI(){try{const u=await claude.use('user');const id=await u.id();if(id){S.uid=String(id);autoMe();rr()}}catch(e){}}
@@ -444,6 +451,7 @@ async function connect(){let db=null;try{db=await claude.use('db')}catch(e){}who
   docSub('home/budget',d=>{S.budget=d||{entries:[]};S.budget.entries=S.budget.entries||[]});
   docSub('log/'+today(),d=>{S.log=d||{}});
   db.collection('log').onSnapshot(q=>{S.logs={};for(const x of q.docs)S.logs[x.id]=x.data();rr()},()=>{});
+  db.collection('water').onSnapshot(q=>{S.water={};for(const x of q.docs)S.water[x.id]=x.data();rr()},()=>{});
   db.collection('shop').onSnapshot(q=>{S.shop=q.docs.map(x=>({id:x.id,...x.data()}));rr()},()=>{});
   db.collection('pantry').onSnapshot(q=>{S.pantry={};for(const x of q.docs)S.pantry[x.id]=x.data();rr()},()=>{});
   db.collection('myrecipes').onSnapshot(q=>{S.mine=q.docs.map(x=>x.data()).filter(r=>r&&r.id&&Array.isArray(r.i));rr()},()=>{});
@@ -655,7 +663,48 @@ function ring(v,max,col,label,val){const C=2*Math.PI*36;const f=max?Math.min(1,v
 function trackerTop(){const p=meP();const t=personTargets(p);const e=eaten(p.id);
   if(!t)return`<div class="card"><div class="trk"><div class="rings">${ring(0,1,'var(--tasty)','ккал','—')}</div><div class="tx"><b>Трекер калорий</b><p>Укажите рост, вес и возраст — посчитаю вашу норму.</p><button class="btn sm pri" data-open="settings">Заполнить</button></div></div></div>`;
   const left=t.k-e.k;return`<div class="card trkc"><div class="trk"><div class="rings">${ring(e.k,t.k,e.k>t.k*1.1?'#ef4444':'var(--tasty)','ккал',e.k)}${ring(e.p,t.p,'var(--pp)','белок',e.p+'г')}</div>
-   <div class="tx"><b>${left>=0?`Осталось ${left} ккал`:`Перебор ${-left} ккал`}</b><p>белок ${e.p} из ${t.p} г · ${(S.log[p.id]||[]).length} записей</p><button class="btn sm" data-open="sport">＋ Съел</button></div></div></div>`}
+   <div class="tx"><b>${left>=0?`Осталось ${left} ккал`:`Перебор ${-left} ккал`}</b><p>белок ${e.p} из ${t.p} г · ${(S.log[p.id]||[]).length} записей</p><button class="btn sm" data-open="sport">＋ Съел</button></div></div>${trkExtra(p)}</div>`}
+function trkExtra(p){const w=waterOf(p.id),n=waterNorm(p),st=dayStat(p.id,today()),f=fireStreak(p.id);const s=fridgeSugg(p.id);const top=s&&s.items[0];
+  return`<div class="wrow"><span>💧</span><div class="wbar"><i style="width:${Math.min(100,w/n*100)}%"></i></div><b>${fmtL(w)} / ${fmtL(n)}</b><button class="wbtn" data-water="250" aria-label="Выпил стакан воды">+250</button></div>
+   <div class="frow"><span class="fire ${f?'':'off'}">🔥 ${f}</span><span class="fcs">${fireChips(st)}</span></div>${top&&new Date().getHours()>=15?`<button class="sugg" data-open="sport">🧊 Добрать: ${esc(top.nm.toLowerCase())} — ${top.kc} ккал, ${top.p} г белка ›</button>`:''}`}
+// ---------- вода, серия 🔥 и «добрать из холодильника»
+const WACT=[0,0,250,500,750];
+function waterNorm(p){if(!p)return 2000;const w=+p.weight||(+p.height>120?p.height-100:70);const a=+p.age||30;const per=a<30?35:a<55?32:28;return Math.min(4000,Math.max(1500,Math.round((w*per+WACT[p.act||2])/50)*50))}
+function waterWhy(p){const w=+p.weight||(+p.height>120?p.height-100:70);const a=+p.age||30;const per=a<30?35:a<55?32:28;const ex=WACT[p.act||2];
+  return`${p.weight?'вес':'примерный вес'} ${w} кг × ${per} мл (${a<30?'до 30 лет':a<55?'30–55 лет':'после 55'})${ex?` + ${ex} мл за активность`:''} = <b>${fmtL(waterNorm(p))}</b>`}
+const fmtL=ml=>ml>=1000?String(Math.round(ml/100)/10).replace('.',',')+' л':Math.round(ml)+' мл';
+const waterOf=(pid,d)=>+((S.water[d||today()]||{})[pid])||0;
+function addWater(pid,ml){const d=today();const doc={...(S.water[d]||{})};const was=+doc[pid]||0;doc[pid]=Math.max(0,was+ml);S.water[d]=doc;save('water/'+d,doc);
+  const n=waterNorm(S.settings.people.find(x=>x.id===pid));if(was<n&&doc[pid]>=n)toast('💧 Норма воды на сегодня выполнена!');else toast(`${ml>0?'+':''}${ml} мл · ${fmtL(doc[pid])} из ${fmtL(n)}`);fireCheck(pid)}
+const logOf=(pid,d)=>(d===today()?S.log[pid]:(S.logs[d]||{})[pid])||[];
+function dayStat(pid,d){const P=S.settings.people.find(x=>x.id===pid);const t=personTargets(P);const a=logOf(pid,d);const k=a.reduce((s,x)=>s+(+x.k||0),0),pr=a.reduce((s,x)=>s+(+x.p||0),0);
+  const w=waterOf(pid,d),wn=waterNorm(P);const r={w,wn,k,p:pr,t,okW:w>=wn,okK:!!t&&k>=t.k*.9&&k<=t.k*1.1,okP:!!t&&pr>=t.p*.9};r.ok=r.okW&&r.okK&&r.okP;return r}
+function fireStreak(pid){let d=parseD(today()),n=0;if(!dayStat(pid,today()).ok)d=addD(d,-1);for(let i=0;i<1000;i++){if(!dayStat(pid,dkey(d)).ok)break;n++;d=addD(d,-1)}return n}
+function fireCheck(pid){const st=dayStat(pid,today());if(!st.ok)return;const key='fire_'+pid;if(ls.get(key,'')===today())return;ls.set(key,today());const n=fireStreak(pid);const P=S.settings.people.find(x=>x.id===pid);
+  toast(`🔥 ${P?P.name+': ':''}день закрыт — вода, калории и белок в норме! Серия: ${n} ${dWord(n)}`)}
+const dWord=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'день':a>=2&&a<=4&&(b<10||b>=20)?'дня':'дней'};
+function fireChips(st){return`<span class="fc ${st.okW?'on':''}">💧 вода</span><span class="fc ${st.okK?'on':''}">🍽 калории</span><span class="fc ${st.okP?'on':''}">💪 белок</span>`}
+// готовое к еде из холодильника — порция подгоняется под то, что осталось добрать
+const READY={skyr:150,quark:150,greekyog:150,yogurt:150,cottage:150,ham:50,salami:30,gouda:30,mozz:60,feta:40,cheddar:30,camembert:40,creamch:30,tuna:120,milk:250,bread:50,toast:50,buns:60,wrap:60,banana:0,apple:0,kiwi:0,orange:0,mango:0,berries:125,avocado:0,cherry:120,cucumber:0,pepper:0,hummus:50,nuts:30,almonds:30,walnuts:30,choc:25,dates:40,granola:50,cornflakes:40,tofu:100,egg:0};
+function fridgeSugg(pid){const st=dayStat(pid,today());if(!st.t)return null;const lk=st.t.k-st.k,lp=st.t.p-st.p;if(lk<120&&lp<8)return{lk,lp,items:[],recs:[]};const out=[];
+  for(const[k,x]of Object.entries(S.pantry)){const c=S.cat[k];const nut=x.nut||(c&&k in READY?{kc:c.kc,p:c.p,f:c.f,c:c.c}:null);if(!nut||!(nut.kc>0))continue;const have=typeof x.g==='number'?x.g:Infinity;if(have<=0)continue;
+    let g=READY[k]||(c&&c.pc)||(x.nut?(isLiq(k)?250:100):100);if(k==='egg')g=pcW('egg')*2;g=Math.min(g,have);const maxG=lk>0?(lk+60)/nut.kc*100:g*.5;if(g>maxG)g=Math.max(g*.5,maxG);g=Math.round(Math.min(g,have)/5)*5;if(g<10)continue;
+    const kc=nut.kc*g/100,pr=nut.p*g/100;const dl=daysLeft(x);let sc=(lp>8?pr/Math.max(kc,30)*60:0)+Math.min(kc,Math.max(lk,0))/100+(dl!=null&&dl<=2?3:0);if(k==='egg')sc-=1;out.push({k,g:Math.round(g),kc:Math.round(kc),p:Math.round(pr),sc,dl,nm:c?c.ru:x.name,liq:isLiq(k)})}
+  out.sort((a,b)=>b.sc-a.sc);
+  const recs=S.mine.concat(S.rec).filter(r=>r.m&&r.m.includes('s')&&r.k<=lk+120&&!missing(r).length&&r.i.some(([k])=>S.pantry[k])).sort((a,b)=>(lp>8?b.p-a.p:0)||b.k-a.k).slice(0,2);
+  return{lk,lp,items:out.slice(0,4),recs}}
+function suggCard(pid){const s=fridgeSugg(pid);if(!s)return'';if(!s.items.length&&!s.recs.length)return s.lk<120&&s.lp<8?'':`<div class="card"><h2>🧊 Добрать из холодильника</h2><p class="note">Осталось ${Math.max(0,s.lk)} ккал и ${Math.max(0,s.lp)} г белка, но готового к еде дома не нашёл. Добавьте покупки в холодильник — буду подсказывать.</p></div>`;
+  return`<div class="card"><h2>🧊 Добрать из холодильника</h2><p class="note" style="margin-top:-4px">До нормы: <b>${Math.max(0,s.lk)} ккал</b> и <b>${Math.max(0,s.lp)} г белка</b>. Что есть дома${s.lp>8?' — сначала побольше белка':''}:</p><div class="list">
+   ${s.items.map(x=>`<div class="li"><span class="ecic">${x.dl!=null&&x.dl<=2?'⏰':'🧊'}</span><div class="t"><b>${esc(x.nm)} · ${x.k==='egg'?Math.round(x.g/pcW('egg'))+' шт':x.g+(x.liq?' мл':' г')}</b><small>${x.kc} ккал · ${x.p} г белка${x.dl!=null&&x.dl<=2?' · скоро испортится':''}</small></div><button class="btn sm pri" data-sugg="${esc(x.k)}:${x.g}">Съел</button></div>`).join('')}
+   ${s.recs.map(r=>`<div class="li">${emBox(r,40)}<div class="t"><b>${esc(r.n)}</b><small>перекус из того, что дома · ${r.k} ккал · ${r.p} г белка</small></div><button class="btn sm" data-rec="${r.id}">Рецепт</button></div>`).join('')}</div></div>`}
+function waterCard(p){const w=waterOf(p.id),n=waterNorm(p);const gl=Math.ceil(n/250);const full=Math.floor(w/250);
+  return`<div class="card wcard"><div class="row"><h2 class="sp">💧 Вода</h2><b>${fmtL(w)} <span style="color:var(--mute);font-weight:600">/ ${fmtL(n)}</span></b></div>
+   <div class="gls">${Array.from({length:Math.max(gl,full)},(_,i)=>`<i class="${i<full?'on':i===full&&w%250>0?'half':''}"></i>`).join('')}</div>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-water="-250">−250</button>${[150,250,330,500].map(v=>`<button class="btn sm ${v===250?'pri':''}" data-water="${v}">+${v} мл</button>`).join('')}</div>
+   <p class="note" style="margin-bottom:0">Норма ${esc(p.name)}: ${waterWhy(p)}. Чай, кофе и молоко тоже считаются. В жару и в дни тренировок — плюс 0,5&nbsp;л.</p></div>`}
+function fireCard(p){const st=dayStat(p.id,today());const n=fireStreak(p.id);
+  return`<div class="card firec"><div class="row"><div class="flame ${n?'':'off'}">🔥</div><div class="sp"><b style="font-size:20px">${n} ${dWord(n)} подряд</b><div class="note" style="margin:2px 0 0">${st.ok?'Сегодня закрыт — так держать!':'Чтобы день засчитался: вода по норме, калории ±10 % и белок не меньше 90&nbsp;%.'}</div></div></div>
+   <div class="fcs">${fireChips(st)}</div>${st.t?`<div class="note" style="margin:8px 0 0">Сегодня: ${fmtL(st.w)} из ${fmtL(st.wn)} · ${st.k} из ${st.t.k} ккал · ${st.p} из ${st.t.p} г белка</div>`:''}</div>`}
 function animRings(){requestAnimationFrame(()=>document.querySelectorAll('.ring .fg').forEach(c=>{c.style.strokeDashoffset=c.dataset.off}))}
 function trackerMini(){const p=meP();const t=personTargets(p);const e=eaten(p.id);
   return`<div class="card"><div class="row"><h2 class="sp">💪 ${esc(p.name)} сегодня</h2><button class="btn sm" data-open="sport">Трекер</button></div>${t?bars(e,t):`<p class="note">Укажите рост, вес, возраст и цель — посчитаю норму калорий и белка.</p><button class="btn sm" data-open="settings">Заполнить</button>`}</div>`}
@@ -671,6 +720,7 @@ function eatRows(list,q){const top=eatTop(q);if(!list.length)return top+(q?'':'<
 function sportView(){const p=meP();const t=personTargets(p);const e=eaten(p.id);const day=todayDay();
   let h=`<div class="chips">${S.settings.people.map(x=>`<button class="chip ${x.id===S.me?'on':''}" data-me="${x.id}">${esc(x.name)}</button>`).join('')}</div>`;
   h+=`<div class="card">${t?bars(e,t):'<p class="note">Норма не посчитана: заполните данные в настройках.</p>'}</div>`;
+  h+=waterCard(p)+(t?fireCard(p)+suggCard(p.id):'');
   if(day){h+=`<div class="card"><h2>Отметить из меню — в один тап</h2><div class="list">${['b','l','d','s'].filter(m=>day[m]).map(m=>{const r=R(day[m].r);return r?`<div class="li">${emBox(r,40)}<div class="t"><b>${esc(r.n)}</b><small>${MEALS[m]} · ${r.k} ккал · ${r.p} г белка</small></div><button class="btn sm pri" data-eat="${r.id}">Съел</button></div>`:''}).join('')}</div></div>`}
   h+=`<div class="card"><h2>Съел что-то другое?</h2><p class="note" style="margin-top:-4px">Впишите блюдо — потом укажете граммы или штуки каждого продукта. ⚖️ у рецепта — то же самое.</p><input type="search" id="eq" placeholder="Что съели: пюре с сосисками, макароны с фаршем…" autocomplete="off" aria-label="Найти блюдо"><div id="eqres" class="list" style="margin-top:8px">${eatRows(eatFreq())}</div></div>`;
   h+=`<div class="card"><h2>Съедено сегодня</h2>${e.a.length?`<div class="list">${e.a.map((x,i)=>`<div class="li"><div class="t"><b>${esc(x.n)}</b><small>${+x.k||0} ккал · Б ${+x.p||0}${x.f!=null?` · Ж ${x.f} · У ${x.c}`:' г'}${x.it?` · ${x.it.map(([k,g,nm])=>`${esc((nm||(S.cat[k]?S.cat[k].ru:k)).toLowerCase())} ${g} ${UL(k)}`).join(', ')}`:''}</small></div><button class="ib" style="box-shadow:none" data-uneat="${i}" aria-label="Убрать">✕</button></div>`).join('')}</div>`:'<p class="note">Пока ничего.</p>'}
@@ -757,7 +807,7 @@ function profileView(){const p=meP();const A=achState(p.id);const c=A.c;const go
 let celeQ=[];function checkAch(){const p=meP();if(!p||!S.loaded)return;const A=achState(p.id);const key='ach_'+p.id;const seen=ls.get(key,null);const now=Object.fromEntries(A.list.map(a=>[a.id,a.t]));
   if(!seen){ls.set(key,now);return}for(const a of A.list)if(a.t>(seen[a.id]||0))celeQ.push(a);ls.set(key,now);if(celeQ.length&&!$('#cele').classList.contains('on'))showCele()}
 function showCele(){const a=celeQ.shift();if(!a)return;const el=$('#cele');el.innerHTML=`<div class="box t${Math.min(4,a.t)}"><div class="bd"><span>${a.e}</span></div><h2>${esc(a.n)}${a.tiers.length>1?' '+TIERN[Math.min(4,a.t)]:''}</h2><p>${a.tiers.length>1?esc(a.ds)+': '+a.v:esc(a.ds)}</p><button class="btn pri" data-cele>Круто!</button></div>`;el.classList.add('on')}
-function bumpEat(pid,r){const ps=S.pstats[pid]=S.pstats[pid]||{};const h=new Date().getHours();if(r){ps.eat=ps.eat||{};ps.eat[r.id]=(ps.eat[r.id]||0)+1}
+function bumpEat(pid,r){setTimeout(()=>fireCheck(pid),50);const ps=S.pstats[pid]=S.pstats[pid]||{};const h=new Date().getHours();if(r){ps.eat=ps.eat||{};ps.eat[r.id]=(ps.eat[r.id]||0)+1}
   if(h>=23||h<4)ps.night=(ps.night||0)+1;if(h<7&&h>=4&&(!r||r.m.includes('b')))ps.early=(ps.early||0)+1;
   ps.days=ps.days||{};ps.days[today()]=1;const dw=new Date().getDay();if(r&&r.s==='tasty'&&(dw===0||dw===6))ps.wknd=(ps.wknd||0)+1;
   if(r){const other=S.settings.people.find(x=>x.id!==pid);if(other&&(S.log[other.id]||[]).some(x=>x.rid===r.id)&&(S.log[pid]||[]).filter(x=>x.rid===r.id).length===1){S.hstats.team=(S.hstats.team||0)+1;save('home/stats',S.hstats)}}
@@ -927,6 +977,7 @@ function ecTpls(){return ls.get('eat_tpl',[])}
 function openEatC(src){const back=sheetKind;
   if(src.r){const r=src.r,y=r.y||2;EC={n:r.n,rid:r.id,items:r.i.filter(([k,g])=>S.cat[k]&&S.cat[k].kc>0&&g/y>=3).map(([k,g])=>{const u=ecU(k),gg=g/y;return{k,u,q:u==='pc'?Math.max(.5,Math.round(gg/pcW(k)*2)/2):u==='cg'?Math.round(gg*COOKF[k]/10)*10:Math.round(gg)}})}}
   else if(src.tpl){EC=structuredClone(src.tpl)}
+  else if(src.items){EC={n:src.n||'',items:src.items}}
   else{const n=src.n||'';EC={n,items:ecGuess(n)}}
   EC.back=back==='eatc'?(EC.back||null):back;EC.off=true;if(!EC.items.length)EC.items=[{k:null,q:'',u:'g'}];openSheet('eatc')}
 function ecSnap(){if(!EC)return;const n=$('#ecn');if(n)EC.n=n.value;document.querySelectorAll('.ecrow').forEach((row,i)=>{const it=EC.items[i];if(!it)return;const v=row.querySelector('.eck').value;
@@ -1139,8 +1190,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.rate){const[id,v]=d.rate.split(':');S.prefs.rate[id]=+v;save('home/prefs',S.prefs);toast(+v>0?'Запомнил: будет чаще':'Запомнил: больше не предложу');if(+v<0)closeSheet();else drawSheet();render();return}
   if(d.rv){S.rv=Math.max(1,Math.min(12,(S.rv||S.settings.servings||2)+ +d.rv));drawSheet();return}
   if(d.put){const i=+$('#pd').value,m=$('#pm').value;setSlot(i,m,d.put);toast('Поставлено в меню');closeSheet();return}
-  if(d.eat){const[rid,mm]=d.eat.split(':');const r=R(rid);if(!r)return;const mu=+mm||1;const me=S.me;const k=Math.round(r.k*mu),pr=Math.round(r.p*mu);S.log[me]=(S.log[me]||[]).concat({n:r.n+(mu!==1?` (×${String(mu).replace('.',',')})`:''),k,p:pr,rid:r.id});save('log/'+today(),S.log);bumpEat(me,r);toast(`+${k} ккал, +${pr} г белка`);if(sheetKind)drawSheet();render();return}
+  if(d.eat){const[rid,mm]=d.eat.split(':');const r=R(rid);if(!r)return;const mu=+mm||1;const me=S.me;const k=Math.round(r.k*mu),pr=Math.round(r.p*mu);S.log[me]=(S.log[me]||[]).concat({n:r.n+(mu!==1?` (×${String(mu).replace('.',',')})`:''),k,p:pr,rid:r.id,...(mu!==1?{m:mu}:{})});save('log/'+today(),S.log);bumpEat(me,r);toast(`+${k} ккал, +${pr} г белка`);if(sheetKind)drawSheet();render();return}
   if(d.uneat!==undefined){const ex=S.log[S.me][+d.uneat];if(ex&&ex.back){for(const[k,g,nm]of ex.back)pantryAdd(k,g,nm);toast('Вернул продукты в холодильник')}S.log[S.me].splice(+d.uneat,1);save('log/'+today(),S.log);drawSheet();render();return}
+  if(d.water){addWater(S.me,+d.water);if(sheetKind)drawSheet();render();return}
+  if(d.sugg){const[k,g]=d.sugg.split(':');const it={k,q:+g,u:isLiq(k)?'ml':'g'};if(k==='egg'){it.u='pc';it.q=Math.round(+g/pcW('egg'))}openEatC({n:S.cat[k]?S.cat[k].ru:(S.pantry[k]||{}).name,items:[it]});return}
   if(d.me){S.me=d.me;ls.set('me',S.me);if(S.uid&&S.db){let ch=false;for(const p of S.settings.people){const want=p.id===d.me;if(want&&p.uid!==S.uid){p.uid=S.uid;ch=true}else if(!want&&p.uid===S.uid){delete p.uid;ch=true}}if(ch){save('home/settings',S.settings);toast('Запомнил: на всех ваших устройствах это вы')}}if(sheetKind)drawSheet();render();return}
   if(d.serv){S.settings.servings=Math.max(1,Math.min(8,S.settings.servings+ +d.serv));save('home/settings',S.settings);drawSheet();render();return}
   if(d.unex){S.settings.exclude=S.settings.exclude.filter(k=>k!==d.unex);save('home/settings',S.settings);drawSheet();render();return}
