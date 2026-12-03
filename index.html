@@ -742,48 +742,79 @@ function drawWeight(fig){const p=meP();const ws=(S.weights[p.id]||[]).slice(-16)
 const RX={omelet:/омлет|яичниц|скрэмбл|фриттат|шакшук|яйца пашот|яйца по-/i,pasta:/паст|спагет|лапш|макарон|лазань|ньокки|мак-энд/i,soup:/суп|борщ|(^|\s)щи(\s|$)|солянк|рассольник|харчо|бульон|окрошк|минестроне|гаспачо|том ям/i,asia:/терияк|карри|азиат|по-тайски|по-китайски|по-корейски|том ям|поке|бибимбап|кунг|рамен|мисо|бульгоги|вок/i,pizza:/пицц/i,borsch:/борщ|свекольник/i,syrnik:/сырник|оладь|панкейк|блин/i,pelmen:/пельмен|вареник|хинкали|равиол|тортелл/i,duck:/утк|утин/i,steak:/стейк|веллингтон/i,sweet:/тирамису|чизкейк|фондан|панна|шарлотк|брауни|торт|мусс|морожен|крамбл|пудинг|печенье|кекс|маффин|пасха|батончик/i};
 const ACH=[
  ['first','🍳','Первое блюдо','Первое блюдо отмечено',[1],c=>c.dishes],
- ['chef','👨‍🍳','Шеф дома','Блюд приготовлено и съедено',[10,50,200,1000],c=>c.dishes],
- ['explore','🧭','Исследователь','Разных рецептов попробовано',[10,50,150,400],c=>c.distinct],
- ['saver','💰','Экономист','€ сэкономлено на акциях',[10,50,200,1000],c=>c.saved],
- ['hunter','🏷️','Охотник за скидками','Покупок по акции',[5,25,100,500],c=>c.sale],
- ['protein','💪','Белковый','Дней с нормой белка',[1,7,30,100],c=>c.prot],
- ['balance','🎯','В балансе','Дней точно в норме калорий',[1,7,30,100],c=>c.norm],
- ['pp','🥗','ПП-марафон','ПП-блюд',[10,50,200,1000],c=>c.pp],
- ['gourmet','🍔','Гурман','Вкусных блюд',[10,50,200,1000],c=>c.tasty],
- ['weigh','⚖️','На весах','Записей веса',[1,5,20,52],c=>c.w],
- ['fridge','🧊','Полный холодильник','Продуктов дома одновременно',[10,25,50],c=>c.maxPantry],
- ['omelet','🥚','Мастер омлета','Омлетов и яичниц',[10,100,1000],c=>c.omelet,1],
- ['pasta','🍝','Паста-маэстро','Блюд из пасты',[10,50,250],c=>c.pasta,1],
- ['soup','🍲','Суповар','Супов',[10,50,200],c=>c.soup,1],
- ['fish','🐟','Морской волк','Рыбных блюд',[5,25,100],c=>c.fish,1],
- ['asia','🥢','Самурай','Азиатских блюд',[5,25,100],c=>c.asia,1],
- ['pizza','🍕','Пиццайоло','Пицц',[3,15,50],c=>c.pizza,1],
- ['night','🌙','Ночной дожор','Перекусов после 23:00',[1,10,50],c=>c.night,1],
- ['early','🌅','Ранняя пташка','Завтраков до 7 утра',[1,10,50],c=>c.early,1],
- ['onestop','🛒','Один заход','Закупок в одном магазине',[1,5,20],c=>c.oneStore,1],
- ['streak','🔥','Без пропусков','Дней подряд с записями еды',[3,7,30,100],c=>c.streak],
- ['team','💞','Команда','Раз поели одно блюдо вместе',[1,10,50,200],c=>c.team],
- ['cookmode','⏱️','По шагам','Блюд в режиме готовки',[1,10,50],c=>c.cm],
- ['master','🎖️','Шеф-повар','Блюд сложности «Шеф»',[1,10,50],c=>c.lv3],
- ['planner','📌','Планировщик','Блюд запланировано заранее',[1,10,50],c=>c.later],
- ['rescue','🦸','Спасатель еды','Продуктов спасено от выброса',[1,10,50],c=>c.rescue],
- ['author','✍️','Автор','Своих рецептов',[1,5,20],c=>c.own],
- ['photo','📸','Фуд-фотограф','Рецептов с фото',[1,5,20],c=>c.photo],
- ['scanner','📷','Кассир','Отсканировано штрихкодов',[1,20,100],c=>c.scan],
- ['budgetm','🧮','В рамках бюджета','Месяцев без перерасхода',[1,3,12],c=>c.budm],
- ['buys','🛍️','Закупщик','Покупок записано',[5,25,100],c=>c.buys],
- ['bfast','☕','Завтрак — святое','Завтраков',[10,50,200],c=>c.bfast],
- ['veggie','🥦','Зелёная сила','Блюд без мяса',[10,50,200],c=>c.veg],
- ['borsch','🥣','Борщевик','Борщей и свекольников',[3,10,50],c=>c.borsch,1],
- ['syrnik','🥞','Сковородкин','Сырников, блинов и оладий',[5,25,100],c=>c.syrnik,1],
- ['pelmen','🥟','Пельменная','Пельменей, вареников, тортеллини',[5,25,100],c=>c.pelmen,1],
- ['duck','🦆','Утиная охота','Блюд с уткой',[1,5,20],c=>c.duck,1],
- ['steak','🔪','Стейкхаус','Стейков',[1,5,20],c=>c.steak,1],
- ['sweet','🍰','Сладкоежка','Десертов',[5,25,100],c=>c.sweet,1],
- ['wknd','🎉','Выходной гурман','Вкусных блюд в выходные',[5,25,100],c=>c.wknd,1],
- ['monster','🦍','Белковый монстр','Дней с белком больше нормы на 30%',[1,10,50],c=>c.monster,1],
- ['nightchef','🌃','Ночной шеф','Готовок после 22:00',[1,5,20],c=>c.nightc,1],
- ['sniper','🎯','Снайпер','Дней ровно в норме калорий (±3%)',[1,7,30],c=>c.sniper,1]];
+ ['chef','👨‍🍳','Шеф дома','Блюд приготовлено и съедено',[20,100,300,1000],c=>c.dishes],
+ ['explore','🧭','Исследователь','Разных рецептов попробовано',[20,75,200,450],c=>c.distinct],
+ ['saver','💰','Экономист','€ сэкономлено на акциях',[25,100,300,1000],c=>c.saved],
+ ['hunter','🏷️','Охотник за скидками','Покупок по акции',[10,50,150,500],c=>c.sale],
+ ['protein','💪','Белковый','Дней с нормой белка',[7,30,90,200],c=>c.prot],
+ ['balance','🎯','В балансе','Дней точно в норме калорий',[7,30,90,200],c=>c.norm],
+ ['pp','🥗','ПП-марафон','ПП-блюд',[25,100,300,1000],c=>c.pp],
+ ['gourmet','🍔','Гурман','Вкусных блюд',[25,100,300,1000],c=>c.tasty],
+ ['weigh','⚖️','На весах','Записей веса',[4,12,26,52],c=>c.w],
+ ['fridge','🧊','Полный холодильник','Продуктов дома одновременно',[20,40,70],c=>c.maxPantry],
+ ['omelet','🥚','Мастер омлета','Омлетов и яичниц',[25,100,500],c=>c.omelet,1],
+ ['pasta','🍝','Паста-маэстро','Блюд из пасты',[20,75,250],c=>c.pasta,1],
+ ['soup','🍲','Суповар','Супов',[15,60,200],c=>c.soup,1],
+ ['fish','🐟','Морской волк','Рыбных блюд',[10,40,120],c=>c.fish,1],
+ ['asia','🥢','Самурай','Азиатских блюд',[10,40,120],c=>c.asia,1],
+ ['pizza','🍕','Пиццайоло','Пицц',[5,20,60],c=>c.pizza,1],
+ ['night','🌙','Ночной дожор','Перекусов после 23:00',[5,25,75],c=>c.night,1],
+ ['early','🌅','Ранняя пташка','Завтраков до 7 утра',[5,25,75],c=>c.early,1],
+ ['onestop','🛒','Один заход','Закупок в одном магазине',[5,20,50],c=>c.oneStore,1],
+ ['streak','📅','Без пропусков','Дней подряд с записями еды',[7,21,60,180],c=>c.streak],
+ ['team','💞','Команда','Раз поели одно блюдо вместе',[5,25,100,300],c=>c.team],
+ ['cookmode','⏱️','По шагам','Блюд в режиме готовки',[5,25,100],c=>c.cm],
+ ['master','🎖️','Шеф-повар','Блюд сложности «Шеф»',[3,15,50],c=>c.lv3],
+ ['planner','📌','Планировщик','Блюд запланировано заранее',[5,25,75],c=>c.later],
+ ['rescue','🦸','Спасатель еды','Продуктов спасено от выброса',[5,25,75],c=>c.rescue],
+ ['author','✍️','Автор','Своих рецептов',[3,10,30],c=>c.own],
+ ['photo','📸','Фуд-фотограф','Рецептов с фото',[10,25,50],c=>c.photo],
+ ['scanner','📷','Кассир','Отсканировано штрихкодов',[10,50,200],c=>c.scan],
+ ['budgetm','🧮','В рамках бюджета','Месяцев без перерасхода',[2,6,12],c=>c.budm],
+ ['buys','🛍️','Закупщик','Покупок записано',[10,50,200],c=>c.buys],
+ ['bfast','☕','Завтрак — святое','Завтраков',[25,100,300],c=>c.bfast],
+ ['veggie','🥦','Зелёная сила','Блюд без мяса',[20,75,250],c=>c.veg],
+ ['borsch','🥣','Борщевик','Борщей и свекольников',[5,20,60],c=>c.borsch,1],
+ ['syrnik','🥞','Сковородкин','Сырников, блинов и оладий',[10,40,120],c=>c.syrnik,1],
+ ['pelmen','🥟','Пельменная','Пельменей, вареников, тортеллини',[10,40,120],c=>c.pelmen,1],
+ ['duck','🦆','Утиная охота','Блюд с уткой',[3,10,25],c=>c.duck,1],
+ ['steak','🔪','Стейкхаус','Стейков',[3,10,30],c=>c.steak,1],
+ ['sweet','🍰','Сладкоежка','Десертов',[10,40,120],c=>c.sweet,1],
+ ['wknd','🎉','Выходной гурман','Вкусных блюд в выходные',[10,40,120],c=>c.wknd,1],
+ ['monster','🦍','Белковый монстр','Дней с белком больше нормы на 30%',[5,20,60],c=>c.monster,1],
+ ['nightchef','🌃','Ночной шеф','Готовок после 22:00',[3,10,30],c=>c.nightc,1],
+ ['sniper','🎯','Снайпер','Дней ровно в норме калорий (±3%)',[3,14,45],c=>c.sniper,1],
+ ['fire','🔥','Огонь не гаснет','Лучшая серия: вода, калории и белок в норме',[3,7,21,60,150],c=>c.fire],
+ ['water','💧','Водохлёб','Дней с нормой воды',[7,30,100,250],c=>c.wdays],
+ ['camel','🐪','Верблюд','Дней подряд с нормой воды',[7,21,60],c=>c.wrun,1],
+ ['mermaid','🧜‍♀️','Русалка','Дней, когда выпито полторы нормы воды',[3,10,30],c=>c.mermaid,1],
+ ['glutton','🐷','Обжора','Дней подряд с перебором калорий (больше 110 %)',[5,10,21],c=>c.glut,1],
+ ['wolf','🐺','Голодный волк','Дней, когда съедено полторы нормы калорий',[3,10,30],c=>c.wolf,1],
+ ['monk','🧘','Монах','Дней подряд без «вкусных» блюд — только ПП',[7,14,30],c=>c.monk,1],
+ ['repeat','🔁','Повторюшка','Раз ели одно и то же блюдо 5 дней подряд',[1,3,10],c=>c.rep,1],
+ ['sausking','🌭','Сосисочный магнат','Килограммов съеденных сосисок',[2,5,15],c=>c.kgSaus,1],
+ ['potking','🥔','Картофельный барон','Килограммов съеденной картошки',[5,15,40],c=>c.kgPot,1],
+ ['egghead','🐣','Яйцеголовый','Съеденных яиц',[50,200,500],c=>c.eggs,1],
+ ['cheesy','🧀','Сырная душа','Килограммов съеденного сыра',[1,3,10],c=>c.kgCheese,1],
+ ['monkey','🍌','Обезьянка','Съеденных бананов',[30,100,300],c=>c.bananas,1],
+ ['lunatic','🧟','Лунатик','Записей еды между 2 и 5 часами ночи',[3,10,30],c=>c.lun,1]];
+// что и сколько съедено по дням — для серий и шуточных ачивок
+const CHEESEK=['gouda','mozz','feta','parmesan','halloumi','cheddar','camembert','ricotta','mascarp','creamch'];
+let histC={sig:'',v:{}};
+function entryGrams(x){if(Array.isArray(x.it))return x.it.map(([k,g])=>[k,+g||0]);const r=x.rid&&R(x.rid);if(!r)return[];const m=+x.m||(()=>{const mm=/\(×([\d,]+)\)/.exec(x.n||'');return mm?parseFloat(mm[1].replace(',','.')):1})();return r.i.map(([k,g])=>[k,g/(r.y||2)*m])}
+function histCounts(pid){const sig=pid+'|'+Object.keys(S.logs).length+'|'+JSON.stringify(S.log).length+'|'+JSON.stringify(S.water).length+'|'+JSON.stringify(S.settings.people);if(histC.sig===sig)return histC.v;
+  const ds=new Set([...Object.keys(S.logs),...Object.keys(S.water),today()].filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d<=today()));const days=[...ds].sort();
+  const c={wdays:0,mermaid:0,wolf:0,kgSaus:0,kgPot:0,eggs:0,kgCheese:0,bananas:0,rep:0};const run={fire:[0,0],wrun:[0,0],glut:[0,0],monk:[0,0]};const rr={};let prev=null;
+  const step=(k,ok)=>{const r=run[k];r[0]=ok?r[0]+1:0;if(r[0]>r[1])r[1]=r[0]};
+  for(const d of days){if(prev&&dkey(addD(parseD(prev),1))!==d)for(const k in run)run[k][0]=0;prev=d;
+    const st=dayStat(pid,d);const a=logOf(pid,d);
+    if(st.okW)c.wdays++;if(st.w>=st.wn*1.5)c.mermaid++;if(st.t&&st.k>=st.t.k*1.5)c.wolf++;
+    step('fire',st.ok);step('wrun',st.okW);step('glut',!!st.t&&st.k>st.t.k*1.1);step('monk',a.length>0&&!a.some(x=>{const r=x.rid&&R(x.rid);return r&&r.s==='tasty'}));
+    const rids=new Set(a.map(x=>x.rid).filter(Boolean));for(const id of Object.keys(rr))if(!rids.has(id))delete rr[id];for(const id of rids){rr[id]=(rr[id]||0)+1;if(rr[id]===5)c.rep++}
+    for(const x of a)for(const[k,g]of entryGrams(x)){if(k==='sausage')c.kgSaus+=g/1000;else if(k==='potato')c.kgPot+=g/1000;else if(k==='egg')c.eggs+=g/(pcW('egg')||60);else if(k==='banana')c.bananas+=g/(pcW('banana')||120);else if(CHEESEK.includes(k))c.kgCheese+=g/1000}}
+  for(const k in run)c[k]=run[k][1];for(const k of['kgSaus','kgPot','kgCheese'])c[k]=Math.floor(c[k]*10)/10;c.eggs=Math.floor(c.eggs);c.bananas=Math.floor(c.bananas);
+  histC={sig,v:c};return c}
+
 function achCounts(pid){const ps=S.pstats[pid]||{},hs=S.hstats||{};const eat=ps.eat||{},cook=hs.cook||{};const ids=new Set([...Object.keys(eat),...Object.keys(cook)]);
   const c={dishes:0,distinct:0,pp:0,tasty:0,fish:0,omelet:0,pasta:0,soup:0,asia:0,pizza:0,borsch:0,syrnik:0,pelmen:0,duck:0,steak:0,sweet:0,lv3:0,bfast:0,veg:0};
   for(const id of ids){const n=Math.max(eat[id]||0,cook[id]||0);if(!n)continue;c.dishes+=n;c.distinct++;const r=R(id);if(!r)continue;
@@ -792,7 +823,7 @@ function achCounts(pid){const ps=S.pstats[pid]||{},hs=S.hstats||{};const eat=ps.
   c.prot=Object.keys(ps.prot||{}).length;c.norm=Object.keys(ps.norm||{}).length;c.w=(S.weights[pid]||[]).length;c.maxPantry=hs.maxPantry||0;c.night=ps.night||0;c.early=ps.early||0;c.oneStore=hs.oneStore||0;
   c.team=hs.team||0;c.cm=hs.cm||0;c.later=hs.later||0;c.rescue=hs.rescue||0;c.own=hs.own||0;c.photo=hs.photo||0;c.scan=hs.scan||0;c.buys=(hs.buys||0)+S.budget.entries.length;c.wknd=ps.wknd||0;c.monster=Object.keys(ps.big||{}).length;c.nightc=hs.nightc||0;c.sniper=Object.keys(ps.snipe||{}).length;
   const dd=Object.keys(ps.days||{}).sort();let st=0;{let d=new Date();if(!(ps.days||{})[dkey(d)])d=addD(d,-1);while((ps.days||{})[dkey(d)]){st++;d=addD(d,-1)}}c.streak=st;
-  const lim=+S.settings.budget||0;const cm=today().slice(0,7);const bym={};for(const e of S.budget.entries){const m=e.d.slice(0,7);bym[m]=(bym[m]||0)+(+e.amt||0)}c.budm=lim?Object.entries(bym).filter(([m,v])=>m<cm&&v<=lim).length:0;return c}
+  const lim=+S.settings.budget||0;const cm=today().slice(0,7);const bym={};for(const e of S.budget.entries){const m=e.d.slice(0,7);bym[m]=(bym[m]||0)+(+e.amt||0)}c.budm=lim?Object.entries(bym).filter(([m,v])=>m<cm&&v<=lim).length:0;Object.assign(c,histCounts(pid));c.lun=ps.lun||0;return c}
 function achState(pid){const c=achCounts(pid);let pts=0;const list=ACH.map(([id,e,n,ds,tiers,fn,hid])=>{const v=fn(c)||0;let t=0;while(t<tiers.length&&v>=tiers[t])t++;pts+=t*(t+1)*5;const next=tiers[Math.min(t,tiers.length-1)];return{id,e,n,ds,tiers,v,t,next,hid,max:t>=tiers.length}});
   let level=0,need=20,acc=0;while(pts>=acc+need){acc+=need;level++;need=Math.round(need*1.35)}return{list,pts,level,into:pts-acc,need,c}}
 const TIERN=['','I','II','III','★'];
@@ -802,13 +833,13 @@ function profileView(){const p=meP();const A=achState(p.id);const c=A.c;const go
    <div class="chips" style="justify-content:center;margin:10px 0">${S.settings.people.map(x=>`<button class="chip ${x.id===S.me?'on':''}" data-pview="${x.id}">${esc(x.name)}</button>`).join('')}</div>
    <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px"><div class="stat"><span>Блюд</span><b>${c.dishes}</b></div><div class="stat"><span>Рецептов</span><b>${c.distinct}</b></div><div class="stat"><span>Сэкономлено</span><b style="color:var(--pp)">${c.saved} €</b></div></div>
    <div class="achs">${A.list.slice().sort((x,y)=>(y.t>0)-(x.t>0)||(x.hid?1:0)-(y.hid?1:0)).map(a=>{const hidden=a.hid&&!a.t;const pc=a.max?100:Math.round(Math.min(1,a.v/a.next)*100);
-     return`<div class="ach ${a.t?'on t'+Math.min(4,a.t):''}">${a.t?`<span class="tier">${TIERN[Math.min(4,a.t)]}</span>`:''}<div class="bd">${hidden?'❓':a.e}</div><b>${hidden?'Секрет':esc(a.n)}</b><small>${hidden?'откроется само':a.max?'максимум!':`${a.v} / ${a.next}`}</small>${hidden||a.max?'':`<div class="pg"><i style="width:${pc}%"></i></div>`}</div>`}).join('')}</div>
-   <p class="note" style="text-align:center;margin-top:14px">Ачивки считаются, когда вы жмёте «Съел» или «Приготовили», записываете покупки и вес.</p>`}
+     return`<div class="ach ${a.t?'on t'+Math.min(4,a.t):''}">${a.t?`<span class="tier">${TIERN[Math.min(4,a.t)]}</span>`:''}<div class="bd">${hidden?'❓':a.e}</div><b>${hidden?'Секрет':esc(a.n)}</b><small>${hidden?'откроется само':a.max?'максимум!':`${fmtN(a.v)} / ${a.next}`}</small>${hidden||a.max?'':`<div class="pg"><i style="width:${pc}%"></i></div>`}</div>`}).join('')}</div>
+   <p class="note" style="text-align:center;margin-top:14px">Ачивки считаются, когда вы жмёте «Съел» или «Приготовили», пьёте воду, записываете покупки и вес. Секретные открываются сами — и их непросто получить.</p>`}
 let celeQ=[];function checkAch(){const p=meP();if(!p||!S.loaded)return;const A=achState(p.id);const key='ach_'+p.id;const seen=ls.get(key,null);const now=Object.fromEntries(A.list.map(a=>[a.id,a.t]));
   if(!seen){ls.set(key,now);return}for(const a of A.list)if(a.t>(seen[a.id]||0))celeQ.push(a);ls.set(key,now);if(celeQ.length&&!$('#cele').classList.contains('on'))showCele()}
-function showCele(){const a=celeQ.shift();if(!a)return;const el=$('#cele');el.innerHTML=`<div class="box t${Math.min(4,a.t)}"><div class="bd"><span>${a.e}</span></div><h2>${esc(a.n)}${a.tiers.length>1?' '+TIERN[Math.min(4,a.t)]:''}</h2><p>${a.tiers.length>1?esc(a.ds)+': '+a.v:esc(a.ds)}</p><button class="btn pri" data-cele>Круто!</button></div>`;el.classList.add('on')}
+function showCele(){const a=celeQ.shift();if(!a)return;const el=$('#cele');el.innerHTML=`<div class="box t${Math.min(4,a.t)}"><div class="bd"><span>${a.e}</span></div><h2>${esc(a.n)}${a.tiers.length>1?' '+TIERN[Math.min(4,a.t)]:''}</h2><p>${a.tiers.length>1?esc(a.ds)+': '+fmtN(a.v):esc(a.ds)}</p><button class="btn pri" data-cele>Круто!</button></div>`;el.classList.add('on')}
 function bumpEat(pid,r){setTimeout(()=>fireCheck(pid),50);const ps=S.pstats[pid]=S.pstats[pid]||{};const h=new Date().getHours();if(r){ps.eat=ps.eat||{};ps.eat[r.id]=(ps.eat[r.id]||0)+1}
-  if(h>=23||h<4)ps.night=(ps.night||0)+1;if(h<7&&h>=4&&(!r||r.m.includes('b')))ps.early=(ps.early||0)+1;
+  if(h>=23||h<4)ps.night=(ps.night||0)+1;if(h>=2&&h<5)ps.lun=(ps.lun||0)+1;if(h<7&&h>=4&&(!r||r.m.includes('b')))ps.early=(ps.early||0)+1;
   ps.days=ps.days||{};ps.days[today()]=1;const dw=new Date().getDay();if(r&&r.s==='tasty'&&(dw===0||dw===6))ps.wknd=(ps.wknd||0)+1;
   if(r){const other=S.settings.people.find(x=>x.id!==pid);if(other&&(S.log[other.id]||[]).some(x=>x.rid===r.id)&&(S.log[pid]||[]).filter(x=>x.rid===r.id).length===1){S.hstats.team=(S.hstats.team||0)+1;save('home/stats',S.hstats)}}
   const p=S.settings.people.find(x=>x.id===pid);const t=personTargets(p);const e=eaten(pid);if(t){if(e.p>=t.p){ps.prot=ps.prot||{};ps.prot[today()]=1}if(e.p>=t.p*1.3){ps.big=ps.big||{};ps.big[today()]=1}if(Math.abs(e.k-t.k)<=t.k*.08){ps.norm=ps.norm||{};ps.norm[today()]=1}if(Math.abs(e.k-t.k)<=t.k*.03){ps.snipe=ps.snipe||{};ps.snipe[today()]=1}}
