@@ -385,19 +385,31 @@ function allowed(r){const st=S.settings;if(st.noPork&&r.tg.includes('pork'))retu
 // ---------- menu generator
 const MAIN=['chicken','chthigh','chmini','turkey','beefmince','mince','beef','porkfil','schnitzel','gyros','salmon','fishwhite','tuna','shrimp','fishsticks','sausage'];
 const mainOf=r=>{let b=null,g=0;for(const[k,w]of r.i)if(MAIN.includes(k)&&w>g){b=k;g=w}return b||'veg'};
-function score(r,used,prevMain){let s=dealScore(r)*4+Math.random()*1.2;if(S.prefs.fav[r.id])s+=1.5;if(S.settings.focus&&inFolder(r,S.settings.focus))s+=2.5;if(S.prefs.rate[r.id]===1)s+=1;
+// режим меню: из скидок, из холодильника или вместе; GEN.vp — «виртуальный» холодильник, который тратится по ходу недели
+const MM=()=>S.settings.mmode||'deals';let GEN={vp:null};
+const vpOf=k=>GEN.vp?(GEN.vp[k]===undefined?pg(k):GEN.vp[k]):pg(k);
+const kgPrice=k=>{const b=bestKg(k).kg;return b||(S.cat[k]&&S.cat[k].pk)||0};
+function fridgeScore(r){const ks=r.i.filter(([k])=>S.cat[k]&&S.cat[k].pk);if(!ks.length)return 0;const N=(S.settings.servings||2)/r.y;let have=0,exp=0;
+  for(const[k,g]of ks)if(vpOf(k)>=g*N*.7){have++;const dl=daysLeft(S.pantry[k]);if(dl!=null&&dl<=3)exp++}return have/ks.length+exp*.35}
+function buyCost(r){const N=(S.settings.servings||2)/r.y;let c=0;for(const[k,g]of r.i){const it=S.cat[k];if(!it||!it.pk)continue;const need=Math.max(0,g*N-Math.max(0,vpOf(k)));c+=need/1000*kgPrice(k)}return c}
+function portionCost(r){let c=0;for(const[k,g]of r.i){const it=S.cat[k];if(it&&it.pk)c+=g/r.y/1000*kgPrice(k)}return c}
+function useVp(r){if(!GEN.vp)return;GEN.cost+=buyCost(r);const N=(S.settings.servings||2)/r.y;for(const[k,g]of r.i){const v=vpOf(k);if(v!==Infinity)GEN.vp[k]=Math.max(0,v-g*N)}}
+function score(r,used,prevMain){const mm=MM();let s=(mm==='fridge'?fridgeScore(r)*5+dealScore(r)*.8:mm==='mix'?fridgeScore(r)*3+dealScore(r)*2.5:dealScore(r)*4)+Math.random()*1.2;
+  const bud=+S.settings.mbudget||0;if(bud){const tg=bud/(7*(S.settings.snacks?3.5:3));const c=buyCost(r);if(c>tg)s-=Math.min(4,(c/tg-1)*2.5)}if(S.prefs.fav[r.id])s+=1.5;if(S.settings.focus&&inFolder(r,S.settings.focus))s+=2.5;if(S.prefs.rate[r.id]===1)s+=1;
   if(used.has(r.id))s-=6;if(prevMain&&mainOf(r)===prevMain)s-=1.5;if(r.t>50)s-=.4;return s}
 function pick(meal,style,used,prevMain,exclude){const pool=allRec().filter(r=>r.m.includes(meal)&&allowed(r)&&(!style||r.s===style)&&r.id!==exclude);
   if(!pool.length)return null;let best=null,bs=-1e9;for(const r of pool){const s=score(r,used,prevMain);if(s>bs){bs=s;best=r}}return best}
 function tastyDays(mood,cheat){const n=Math.round(7*(100-mood)/100);const days=new Set(cheat||[]);const pref=[5,6,4,3,2,1,0];for(const i of pref){if(days.size>=n)break;days.add(i)}return days}
-function generate(){const st=S.settings;const start=parseD(today());const cheat=(S.plan&&S.plan.cheat)||[];
+function generate(){const bud=+S.settings.mbudget||0;let best=null;const cheat=(S.plan&&S.plan.cheat)||[];
+  try{for(let t=0;t<(bud?12:1);t++){GEN={vp:{},cost:0};const pl=generate0();let c=GEN.cost;if(bud){const old=S.plan,vp=GEN.vp;GEN.vp=null;S.plan={...pl,cheat};try{c=buildList().tot}catch(e){}S.plan=old;GEN.vp=vp}if(!best||(best.c>bud&&c<best.c)||(c<=bud&&best.c<=bud&&Math.random()<.3)){best={pl,c}}if(!bud)break}}finally{GEN={vp:null}}return best.pl}
+function generate0(){const st=S.settings;const start=parseD(today());const cheat=(S.plan&&S.plan.cheat)||[];
   const td=tastyDays(st.mood,cheat.map(Number));const used=new Set();const days=[];let prev=null;
   for(let i=0;i<7;i++){const d=addD(start,i);const style=td.has(d.getDay()===0?6:d.getDay()-1)?'tasty':'pp';const day={date:dkey(d),style};
-    const b=pick('b',null,used,null);if(b){day.b={r:b.id};used.add(b.id)}
+    const b=pick('b',null,used,null);if(b){day.b={r:b.id};used.add(b.id);useVp(b)}
     const last=days[i-1];
-    if(last&&last.d&&last.d.two){day.l={r:last.d.r,left:true}}else{const l=pick('l',style==='tasty'&&Math.random()<.5?'tasty':'pp',used,prev);if(l){day.l={r:l.id};used.add(l.id)}}
-    const dn=pick('d',style,used,prev);if(dn){day.d={r:dn.id,two:dn.y===4&&i<6};used.add(dn.id);prev=mainOf(dn)}
-    if(st.snacks){const s=pick('s',null,used,null);if(s){day.s={r:s.id};used.add(s.id)}}
+    if(last&&last.d&&last.d.two){day.l={r:last.d.r,left:true}}else{const l=pick('l',style==='tasty'&&Math.random()<.5?'tasty':'pp',used,prev);if(l){day.l={r:l.id};used.add(l.id);useVp(l)}}
+    const dn=pick('d',style,used,prev);if(dn){day.d={r:dn.id,two:dn.y===4&&i<6};used.add(dn.id);prev=mainOf(dn);useVp(dn)}
+    if(st.snacks){const s=pick('s',null,used,null);if(s){day.s={r:s.id};used.add(s.id);useVp(s)}}
     days.push(day)}
   return{start:dkey(start),days,cheat,at:Date.now()}}
 
@@ -510,20 +522,28 @@ function dealRow(d){const it=S.cat[d.k];const off=Math.round(pctOff(d)*100);cons
 // menu
 VIEWS.menu=()=>{const st=S.settings;let h=head('Меню на неделю',S.plan?`с ${fmtDate(S.plan.start)}`:'',gear);
   const pp=st.mood,td=Math.round(7*(100-pp)/100);
-  h+=`<div class="card"><div class="moodbar"><span style="color:var(--pp)">🥗 ПП ${pp}%</span><span style="color:var(--tasty)">Вкусно ${100-pp}% 🍔</span></div>
+  const mm=MM(),bud=+st.mbudget||0;const L=S.plan?buildList():null;const tot=L?L.tot:0;
+  h+=`<div class="card"><div class="seg" style="margin-bottom:8px">${[['fridge','🧊 Холодильник'],['deals','🏷️ Скидки'],['mix','⚖️ Вместе']].map(([k,t])=>`<button class="${mm===k?'on':''}" data-mmode="${k}">${t}</button>`).join('')}</div>
+   <div class="note" style="margin:0">${mm==='fridge'?'Сначала блюда из того, что уже есть дома, особенно что скоро испортится. Докупать почти ничего не придётся.':mm==='mix'?'Баланс: что есть дома + что сейчас по акции.':'Блюда из того, что на этой неделе по акции в ваших магазинах.'}</div>
+   <div class="row" style="margin-top:12px;gap:10px"><label class="fld sp" style="margin:0"><span>Бюджет на неделю, €</span><input type="text" inputmode="decimal" id="mbud" value="${bud||''}" placeholder="без лимита"></label>
+   ${L?`<div style="text-align:right;flex:none"><small class="note" style="margin:0">докупить по меню</small><div style="font-size:22px;font-weight:800;color:${bud&&tot>bud?'var(--tasty)':'inherit'}">${eur(tot)}</div></div>`:''}</div>
+   ${bud&&L?`<div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,tot/bud*100)}%;${tot>bud?'background:var(--tasty)':''}"></i></div><div class="note" style="margin:6px 0 0">${tot<=bud?`В бюджете ✓ · запас ${eur(bud-tot)}`:`Больше бюджета на ${eur(tot-bud)} — нажмите «Пересобрать» или замените дорогие блюда (цена порции видна у каждого)`}</div>`:''}</div>
+  <div class="card"><div class="moodbar"><span style="color:var(--pp)">🥗 ПП ${pp}%</span><span style="color:var(--tasty)">Вкусно ${100-pp}% 🍔</span></div>
    <input class="range" type="range" min="0" max="100" step="10" value="${pp}" id="mood" aria-label="Настроение: ПП или вкусно">
    <div class="note">${7-td} дн. правильных, ${td} дн. «вкусно и жирно». Отметьте читмил-дни:</div>
    <div class="chips" style="margin-top:8px">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((n,i)=>`<button class="chip ${(S.plan&&S.plan.cheat||[]).map(Number).includes(i)?'on o':''}" data-cheat="${i}">${n}</button>`).join('')}</div>
    <div class="row" style="margin-top:8px"><label class="tg sp"><input type="checkbox" id="snk" ${st.snacks?'checked':''}> Перекусы</label><button class="btn pri" data-act="gen">↻ Пересобрать меню</button></div>
    <label class="fld" style="margin:10px 0 0"><span>Брать блюда чаще из папки</span><select id="focus"><option value="">— любые —</option>${(S.folders.list||[]).map(x=>`<option value="${x.id}" ${st.focus===x.id?'selected':''}>${esc(x.e+' '+x.name)}</option>`).join('')}${CATS.filter(c=>!['c_b','c_s'].includes(c[0])).map(c=>`<option value="${c[0]}" ${st.focus===c[0]?'selected':''}>${c[1]} ${c[2]}</option>`).join('')}</select></label>
-   <div class="note" style="margin-top:6px">Блюда подбираются в первую очередь из того, что сейчас по акции${st.focus?' и из папки «'+esc(folderName(st.focus))+'»':''}. Свайп влево по блюду — замена.</div></div>`;
+   <div class="note" style="margin-top:6px">${st.focus?'Чаще из папки «'+esc(folderName(st.focus))+'». ':''}Свайп влево по блюду — замена.</div></div>`;
   if(!S.plan)return h+`<div class="empty"><div class="big">🗓️</div>Меню ещё не составлено.</div>`;
   for(const[i,d]of S.plan.days.entries()){const dt=parseD(d.date);h+=`<div class="day"><h3>${DOWL[dt.getDay()]}, ${dt.getDate()} ${MON[dt.getMonth()]} <span class="pill ${d.style}">${d.style==='pp'?'ПП':'Вкусно'}</span>${d.date===today()?'<span class="pill grey">сегодня</span>':''}</h3>`;
     for(const m of['b','l','d','s']){const sl=d[m];if(!sl)continue;const r=R(sl.r);if(!r)continue;
-      h+=`<div class="slot" data-swipe="${i}:${m}">${emBox(r)}<button class="t" data-rec="${r.id}" style="text-align:left"><small>${MEALS[m]}${sl.left?' · остатки вчерашнего ужина':''}${sl.two?' · готовим на 2 дня':''}</small><b>${esc(r.n)}</b><small>${r.t} мин · ${r.k} ккал · ${r.p} г белка${onSale(r)?' · <span style="color:var(--pp);font-weight:700">по акции</span>':''}</small></button>
+      h+=`<div class="slot" data-swipe="${i}:${m}">${emBox(r)}<button class="t" data-rec="${r.id}" style="text-align:left"><small>${MEALS[m]}${sl.left?' · остатки вчерашнего ужина':''}${sl.two?' · готовим на 2 дня':''}</small><b>${esc(r.n)}</b><small>${r.t} мин · ${r.k} ккал · ≈${eur(portionCost(r))}/порц.${onSale(r)?' · <span style="color:var(--pp);font-weight:700">по акции</span>':''}</small>${sl.left?'':haveTag(r)}</button>
       ${sl.left?'':`<button class="ib" data-swap="${i}:${m}" aria-label="Заменить">↻</button>`}${m==='d'&&!sl.left?`<button class="ib" data-two="${i}" aria-label="Готовим на 2 дня" style="${sl.two?'background:var(--pp2)':''}">×2</button>`:''}</div>`}
     h+=`</div>`}
   return h};
+function haveTag(r){const ms=missing(r);if(!ms.length)return'<small style="color:var(--pp);font-weight:700">✓ всё есть дома</small>';
+  return`<small style="color:var(--mute)">докупить: ${ms.slice(0,3).map(k=>esc(S.cat[k].ru.toLowerCase())).join(', ')}${ms.length>3?' и ещё '+(ms.length-3):''}</small>`}
 const fmtDate=s=>{const d=parseD(s);return d.getDate()+' '+MON[d.getMonth()]};
 
 // recipes
@@ -1202,6 +1222,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.cheat!==undefined){const c=new Set(((S.plan&&S.plan.cheat)||[]).map(Number));const i=+d.cheat;c.has(i)?c.delete(i):c.add(i);
     S.plan={...(S.plan||{}),cheat:[...c]};S.plan={...generate(),cheat:[...c]};save('home/plan',S.plan);render();toast('Меню пересобрано с учётом читмилов');return}
   if(d.swap){openSheet('swap',d.swap);return}
+  if(d.mmode){S.settings.mmode=d.mmode;save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render();toast(d.mmode==='fridge'?'Меню собрано из того, что есть дома':d.mmode==='mix'?'Меню: холодильник + скидки':'Меню собрано из скидок');return}
   if(d.pick){const[i,m,id]=d.pick.split(':');setSlot(+i,m,id);closeSheet();toast('Заменено — список пересчитан');return}
   if(d.two){const i=+d.two;const day=S.plan.days[i];day.d.two=!day.d.two;const nx=S.plan.days[i+1];
     if(nx){if(day.d.two)nx.l={r:day.d.r,left:true};else if(nx.l&&nx.l.left){const l=pick('l','pp',new Set(),null);nx.l=l?{r:l.id}:null}}
@@ -1296,6 +1317,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='mrfile'&&t.files&&t.files[0]){mrSnap();resizeImg(t.files[0]).then(u=>{MR.img=u;drawSheet()}).catch(()=>toast('Не получилось открыть фото'));return}
   if(t.id==='mood'){S.settings.mood=+t.value;save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render();toast('Меню пересобрано под настроение')}
   if(t.id==='snk'){S.settings.snacks=t.checked;save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render()}
+  if(t.id==='mbud'){const v=parseFloat(String(t.value).replace(',','.'));S.settings.mbudget=v>0?Math.round(v):0;save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render();toast(v>0?`Меню подогнано под ${Math.round(v)} € в неделю`:'Без лимита бюджета');return}
   if(t.id==='focus'){S.settings.focus=t.value;save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render();toast(t.value?'Меню пересобрано с упором на папку':'Меню пересобрано')}
   if(t.id==='onlyrec'){S.df.onlyRec=t.checked;render()}
   if(t.dataset.set){S.settings[t.dataset.set]=t.checked;save('home/settings',S.settings);render()}
