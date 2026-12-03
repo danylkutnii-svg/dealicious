@@ -38,9 +38,11 @@
     }
   }
   async function myHousehold() {
-    const { data: u } = await sb.auth.getUser(); if (!u || !u.user) return null;
+    const { data: u, error: ue } = await sb.auth.getUser();
+    if (ue) { if (ue.status === 401 || ue.status === 403) return { noauth: true }; throw ue }
+    if (!u || !u.user) return { noauth: true };
     const { data, error } = await sb.from('members').select('household').eq('user_id', u.user.id).maybeSingle();
-    if (error) throw error; return data ? data.household : null
+    if (error) throw error; return { hh: data ? data.household : null, uid: u.user.id }
   }
   function houseView(err) {
     const g = gate(`<p style="margin-top:0">Чтобы вы вдвоём видели одно и то же меню, список и кладовку, нужен общий «дом».</p>
@@ -55,15 +57,20 @@
     g.querySelector('#lo').onclick = async () => { await sb.auth.signOut(); loginView() };
   }
   let HH = null, UID = null;
+  let booted = false;
   async function afterLogin() {
     try {
-      const { data: s } = await sb.auth.getSession(); if (!s.session) return loginView();
-      UID = s.session.user.id; LS('uid', UID);
-      const hh = await myHousehold(); if (!hh) return houseView();
-      HH = hh; LS('hh', HH); closeGate(); ready(true)
+      const r = await myHousehold();
+      if (r.noauth) { if (booted) { localStorage.removeItem('dl_hh'); location.reload(); return } return loginView() }
+      if (!r.hh) { if (booted) { localStorage.removeItem('dl_hh'); location.reload(); return } return houseView() }
+      UID = r.uid; LS('uid', UID);
+      if (booted && r.hh === HH) return;
+      if (booted) { LS('hh', r.hh); location.reload(); return }
+      HH = r.hh; LS('hh', HH); closeGate(); booted = true; ready(true)
     } catch (e) {
       // нет сети: работаем с последним известным домом
-      if (LS('hh') && LS('uid')) { HH = LS('hh'); UID = LS('uid'); closeGate(); ready(true) } else gate('<p class="banner">Нет интернета. Для первого входа нужно подключение.</p>')
+      if (booted) return;
+      if (LS('hh') && LS('uid')) { HH = LS('hh'); UID = LS('uid'); closeGate(); booted = true; ready(true) } else gate('<p class="banner">Нет интернета. Для первого входа нужно подключение.</p>')
     }
   }
   window.dealiciousLogout = async () => { await sb.auth.signOut(); localStorage.removeItem('dl_hh'); localStorage.removeItem('dl_cache'); location.reload() };
@@ -135,6 +142,6 @@
   };
   sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { HH = null } });
   // старт: если вход уже был — сразу пускаем (работает и без интернета)
-  if (LS('hh') && LS('uid')) { HH = LS('hh'); UID = LS('uid'); ready(true); afterLogin() }
+  if (LS('hh') && LS('uid')) { HH = LS('hh'); UID = LS('uid'); booted = true; ready(true); if (navigator.onLine) afterLogin() }
   else document.addEventListener('DOMContentLoaded', async () => { const { data } = await sb.auth.getSession(); data.session ? afterLogin() : loginView() });
 })();
