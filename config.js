@@ -1,1 +1,1 @@
-window.DEALICIOUS_CFG={url:'SUPABASE_URL',key:'SUPABASE_ANON_KEY'};
+window.DEALICIOUS_CFG={url:'https://ivsvyvznjxgchkqrpmci.supabase.co',key:'sb_publishable_OVa8Ug3xSv3BZLi3fqdGSw_ZLroWeyJ'};
