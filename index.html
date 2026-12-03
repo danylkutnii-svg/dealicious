@@ -137,7 +137,8 @@ ol.steps{padding-left:22px;margin:8px 0}ol.steps li{margin-bottom:8px}
 .banner{background:var(--tasty2);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:12px}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:600;z-index:60;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}.toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px}.toast button{color:#4ade80;font-weight:800;padding:4px 2px}
-.li.pr{transition:transform .2s,background .2s}.li.pr.sw{background:linear-gradient(90deg,transparent 40%,rgba(239,68,68,.22))}
+.li.pr{transition:transform .2s,background .2s}.li.pr.bad{background:rgba(239,68,68,.13);border-radius:14px;padding-left:10px;padding-right:10px;margin:2px -6px}.li.pr.bad b{color:#ef4444}.badc{border:1.5px solid rgba(239,68,68,.45)}.pill.red{background:rgba(239,68,68,.15);color:#ef4444}
+.scdeal{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;margin-bottom:12px;background:rgba(34,197,94,.13);border:1.5px solid rgba(34,197,94,.4)}.scdeal.sim{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}.scdeal small{color:var(--mute)}.sccart{border:1.5px solid var(--pp)}.li.pr.sw{background:linear-gradient(90deg,transparent 40%,rgba(239,68,68,.22))}
 .fig{position:relative;height:180px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .cmp{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .cmp span{font-size:13px;background:var(--card2);border-radius:9px;padding:3px 8px;white-space:nowrap}
@@ -242,7 +243,7 @@ nav.tabs button.on{color:var(--pp)}nav.tabs button.on svg{transform:translateY(-
 .mrph.has{border:0}.mrph.has span{background:rgba(0,0,0,.45);color:#fff;padding:8px 14px;border-radius:99px;backdrop-filter:blur(6px)}
 .mrrow{display:grid;grid-template-columns:1fr 78px 40px;gap:8px;margin-bottom:8px}.mrrow .ib{width:40px;height:46px;border-radius:12px}
 /* stats */
-.hb{display:flex;flex-direction:column;gap:8px}.hbr{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;font-size:13px}.hbr span{font-weight:700;color:var(--mute)}
+.hb{display:flex;flex-direction:column;gap:8px}.hbr{display:grid;grid-template-columns:minmax(56px,max-content) 1fr auto;gap:10px;align-items:center;font-size:13px}.hbr span{font-weight:700;color:var(--mute)}
 .hbr div{height:12px;border-radius:9px;background:var(--card2);overflow:hidden}.hbr i{display:block;height:100%;border-radius:9px}.hbr b{font-variant-numeric:tabular-nums}
 .ppbar{height:10px;border-radius:9px;background:var(--tasty);overflow:hidden;margin-top:14px}.ppbar i{display:block;height:100%;background:var(--pp)}
 /* scanner */
@@ -381,7 +382,7 @@ function dealScore(r){let base=0,sv=0;for(const[k,g]of r.i){const it=S.cat[k];if
 const _os={};function onSale(r){if(_os[r.id]===undefined)_os[r.id]=dealScore(r)>=.15;return _os[r.id]}
 
 // ---------- filters by settings
-function allowed(r){const st=S.settings;if(st.noPork&&r.tg.includes('pork'))return false;if(st.noFish&&r.tg.includes('fish'))return false;
+function allowed(r){const st=S.settings;if(!eqOk(r))return false;if(st.noPork&&r.tg.includes('pork'))return false;if(st.noFish&&r.tg.includes('fish'))return false;
   if(st.exclude.length&&r.i.some(([k])=>st.exclude.includes(k)))return false;if(S.prefs.rate[r.id]===-1)return false;return true}
 
 // ---------- menu generator
@@ -422,7 +423,8 @@ function needs(){const out={};const N=(S.settings.servings||2)/2;if(!S.plan)retu
   for(const x of (S.later&&S.later.list)||[]){const r=R(x.r);if(!r)continue;const f=(S.settings.servings||2)/r.y;for(const[k,g]of r.i)out[k]=(out[k]||0)+g*f}
   return out}
 function combos(arr,n){if(n>=arr.length)return[arr];const res=[];const go=(i,c)=>{if(c.length===n){res.push(c.slice());return}for(let j=i;j<arr.length;j++){c.push(arr[j]);go(j+1,c);c.pop()}};go(0,[]);return res}
-const pg=k=>{const x=S.pantry[k];if(!x)return 0;return typeof x.g==='number'?x.g:Infinity};
+let _tdy='',_tdt=0;const TDY=()=>{const n=Date.now();if(n-_tdt>6e4){_tdt=n;_tdy=today()}return _tdy};
+const pg=k=>{const x=S.pantry[k];if(!x||x.exp&&x.exp<TDY())return 0;return typeof x.g==='number'?x.g:Infinity};
 let buildListCache=null;
 function needLeft(){const nd=needs();const out={};const wk=S.checks.wk===(S.plan&&S.plan.start);const ad=wk&&S.checks.add||{};for(const k in nd){const home=pg(k)===Infinity?Infinity:Math.max(0,pg(k)-(isChecked(k)?(ad[k]||0):0));const left=nd[k]-home;if(left>Math.max(15,nd[k]*.08))out[k]=left}return out}
 function buyGrams(k,g,st){const it=S.cat[k];if(!it)return g;if(it.sec==='veg'||!it.pack)return Math.round(g);const d=bestDeal(k,st);const pack=d&&d.g&&d.g>=50&&d.kg<it.pk*FACT[st]?d.g:it.pack;return Math.max(1,Math.ceil(g/pack-0.08))*pack}
@@ -480,7 +482,7 @@ function tabsHtml(){const L=S.cat&&S.plan?buildList():{items:[]};const open=L.it
 function head(title,sub,extra=''){return`<header class="top"><div class="sp"><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div>${extra}</header>${S.dbNote?`<div class="banner">${esc(S.dbNote)}</div>`:''}`}
 const gear=`<button class="ib" data-open="more" aria-label="Ещё разделы">☰</button>`;
 function emBox(r,size=52){return r.img?`<div class="em ph" style="width:${size}px;height:${size}px;background-image:url('${r.img}')"></div>`:`<div class="em grad" style="--h:${r.h};width:${size}px;height:${size}px">${esc(r.e)}</div>`}
-let render=function(){$('#tabs').innerHTML=tabsHtml();const v=VIEWS[S.tab]||VIEWS.today;$('#app').innerHTML=v();after()}
+let render=function(){autoExpired();$('#tabs').innerHTML=tabsHtml();const v=VIEWS[S.tab]||VIEWS.today;$('#app').innerHTML=v();after()}
 function after(){const fig=$('#wfig');if(fig)drawWeight(fig);animRings();checkAch()}
 
 // ---------- views
@@ -511,8 +513,12 @@ VIEWS.today=()=>{const d=new Date();const day=todayDay();const L=buildList();con
 // ---------- ⭐ избранные продукты: ищем их в акциях недели по названию/марке
 const fpN=x=>normQ(x).replace(/[^a-zа-я0-9äöüß]+/g,' ').trim();
 const favList=()=>(S.prefs.fp||[]);
+// «Филадельфия» ↔ Philadelphia: сравниваем «скелет» слова по согласным после транслитерации
+const TRL={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+const skel=w=>[...w].map(ch=>TRL[ch]!==undefined?TRL[ch]:ch).join('').replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').replace(/ph/g,'f').replace(/ts/g,'z').replace(/ch/g,'kh').replace(/ck/g,'k').replace(/c/g,'k').replace(/w/g,'v').replace(/q/g,'k').replace(/x/g,'ks').replace(/h/g,'').replace(/[aeiouyj]/g,'').replace(/(.)\1+/g,'$1');
 function favDeals(f){const ws=fpN(f.q).split(' ').filter(w=>w.length>1);const ok=d=>S.settings.stores[d.st]!==false&&(!d.to||d.to>=today());
   let m=ws.length?S.deals.filter(d=>ok(d)&&ws.every(w=>fpN((d.b||'')+' '+d.ti+' '+(d.ds||'')).includes(w))):[];let sim=false;
+  if(!m.length&&/[а-я]/.test(ws.join(''))){const qs=ws.filter(w=>w.length>=4).map(skel).filter(x=>x.length>=2);if(qs.length)m=S.deals.filter(d=>{if(!ok(d))return false;const ds=new Set(fpN((d.b||'')+' '+d.ti).split(' ').map(skel));return qs.every(x=>ds.has(x))})}
   if(!m.length&&f.k){m=S.deals.filter(d=>ok(d)&&d.k===f.k);sim=m.length>0}
   m.sort((a,b)=>(a.kg&&b.kg?a.kg-b.kg:a.pr-b.pr));return{m,sim}}
 const dTo=d=>d.to?` до ${d.to.slice(8)}.${d.to.slice(5,7)}`:'';
@@ -575,7 +581,7 @@ function recFiltered(){const f=S.rf.f,q=S.rf.q.trim().toLowerCase();return allRe
   if(f.t15&&r.t>15)return false;if(f.t30&&r.t>30)return false;if(f.t60&&r.t>60)return false;if(f.prot&&!r.tg.includes('protein'))return false;if(f.low&&r.k>500)return false;
   if(f.sale&&!onSale(r))return false;if(f.home&&homeCover(r)<.6)return false;if(f.nopork&&r.tg.includes('pork'))return false;if(f.veg&&!r.tg.includes('veg'))return false;
   if(f.fav&&!S.prefs.fav[r.id])return false;if(f.b&&!r.m.includes('b'))return false;if(f.s&&!r.m.includes('s'))return false;if(f.mine&&!r.mine)return false;if((f.l1||f.l2||f.l3)&&!f['l'+lvl(r)])return false;
-  if(S.prefs.rate[r.id]===-1&&!f.fav)return false;return true})}
+  if(S.prefs.rate[r.id]===-1&&!f.fav)return false;if(!eqOk(r))return false;return true})}
 function homeCover(r){const ks=r.i.filter(([k])=>S.cat[k]&&S.cat[k].pk);if(!ks.length)return 0;const N=(S.settings.servings||2)/r.y;return ks.filter(([k,g])=>pg(k)>=g*N*.7).length/ks.length}
 VIEWS.recipes=()=>{const list=recFiltered();const f=S.rf.f;
   let h=head('Рецепты',`${allRec().length} блюд · КБЖУ и цена по акциям этой недели`,gear);
@@ -624,14 +630,16 @@ const isChecked=k=>!!(S.checks&&S.checks.wk===(S.plan&&S.plan.start)&&S.checks.k
 VIEWS.list=()=>{let h=head(S.listSeg==='buy'?'Список покупок':'Холодильник',S.listSeg==='buy'?'общий для вас обоих':'что есть дома и сколько',gear);
   h+=`<div class="seg"><button class="${S.listSeg==='buy'?'on':''}" data-seg="buy">🛒 Купить</button><button class="${S.listSeg==='home'?'on':''}" data-seg="home">🧊 Холодильник</button></div>`;
   return h+(S.listSeg==='buy'?buyView():homeView())};
-function buyView(){const L=buildList();const st=S.settings;
-  let h=`<div class="card"><div class="stats"><div class="stat"><span>Будет стоить</span><b>${eur(L.tot)}</b><span>ориентировочно</span></div><div class="stat"><span>Экономим</span><b style="color:var(--pp)">${eur(L.save)}</b><span>на акциях</span></div></div>
-</div>`;
+function buyView(){const L=buildList();const st=S.settings;let mt=0,mr=0,mn=0;for(const x of S.shop){if(x.done)continue;const b=shopBest(x);if(b&&!b.sim){mt+=b.d.pr;mr+=b.d.old&&b.d.old>b.d.pr?b.d.old:b.d.pr}else mn++}
+  const tot=L.tot+mt,reg=L.tot+L.save+mr;
+  let h=`<div class="card"><div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><span>Без скидок</span><b><s style="opacity:.55;font-weight:700">${eur(reg)}</s></b><span>по обычным ценам</span></div><div class="stat"><span>Со скидками</span><b>${eur(tot)}</b><span>заплатим</span></div><div class="stat"><span>Экономия</span><b style="color:var(--pp)">${eur(reg-tot)}</b><span>${reg>0?Math.round((reg-tot)/reg*100)+'% от чека':'на акциях'}</span></div></div>
+  ${mn?`<div class="note" style="margin:8px 0 0">Без учёта ${mn} вписанных без известной цены.</div>`:''}
+  <button class="btn full" data-act="scanbuy" style="margin-top:10px">📷 Сканировать покупки — сразу в холодильник</button></div>`;
   const RO=routeOptions();if(RO.length){const cur=(st.route||[]).slice().sort().join();const worst=RO[0].tot;
     h+=`<div class="card"><h2>🚗 Куда едем?</h2><div class="routes">${RO.map((o,i)=>{const on=cur?o.c.slice().sort().join()===cur:o.all||i===RO.length-1;return`<button class="route ${on?'on':''}" data-route="${o.c.join(',')}"><span class="L">${'ABCD'[i]}</span><span class="t"><b>${o.all?'Все магазины':o.c.map(s=>STORES[s].split(' ')[0]).join(' + ')}</b><small>${o.c.length} ${o.c.length===1?'магазин':'магазина'}${i&&worst-o.tot>0.3?` · дешевле на ${eur(worst-o.tot)}`:i===0?' · быстрее всего':''}</small></span><span class="p">${eur(o.tot)}</span></button>`}).join('')}</div><div class="note" style="margin-top:8px">Нажмите на значок магазина у продукта, чтобы купить его в другом месте.</div></div>`}
   h+=`<form id="addf" class="row" style="margin-bottom:6px"><input type="text" id="addi" placeholder="Вписать вручную: салфетки, кофе…" aria-label="Добавить в список"><button class="btn pri" aria-label="Добавить">＋</button></form>`;
   const LT=(S.later&&S.later.list)||[];if(LT.length)h+=`<div class="note" style="margin:0 4px 8px">📌 В списке также продукты для: ${LT.map(x=>R(x.r)).filter(Boolean).map(r=>esc(r.n)).join(', ')}</div>`;
-  const manual=S.shop;if(manual.length){h+=`<div class="shopst"><h3>✍️ Вписано вручную</h3></div><div class="card" style="padding:6px 14px"><div class="list">${manual.map(x=>`<div class="li ${x.done?'done':''}"><button class="ck ${x.done?'on':''}" data-mdone="${esc(x.id)}" aria-label="Отметить">${x.done?'✓':''}</button><div class="t"><b>${esc(x.name)}</b>${x.key&&S.cat[x.key]?`<small>${esc(S.cat[x.key].de)}</small>`:''}</div><button class="ib" style="box-shadow:none" data-mdel="${esc(x.id)}" aria-label="Удалить">✕</button></div>`).join('')}</div></div>`}
+  const manual=S.shop;if(manual.length){h+=`<div class="shopst"><h3>✍️ Вписано вручную</h3></div><div class="card" style="padding:6px 14px"><div class="list">${manual.map(x=>`<div class="li ${x.done?'done':''}"><button class="ck ${x.done?'on':''}" data-mdone="${esc(x.id)}" aria-label="Отметить">${x.done?'✓':''}</button><div class="t"><b>${esc(x.name)}${x.auto?` <span class="pill ${x.auto==='exp'?'red':'grey'}">${x.auto==='exp'?'просрочено':'закончилось'}</span>`:''}</b>${x.key&&S.cat[x.key]?`<small>${esc(S.cat[x.key].de)}</small>`:''}${x.done?'':shopBestTag(x)}</div><button class="ib" style="box-shadow:none" data-mdel="${esc(x.id)}" aria-label="Удалить">✕</button></div>`).join('')}</div></div>`}
   const byS={};for(const it of L.items)(byS[it.st]=byS[it.st]||[]).push(it);
   for(const s of Object.keys(STORES)){const arr=byS[s];if(!arr)continue;const sum=arr.reduce((a,b)=>a+b.cost,0);
     h+=`<div class="shopst">${stb(s)}<h3>В ${esc(STORES[s])}</h3><b>${eur(sum)}</b></div><div class="card" style="padding:6px 14px">`;
@@ -654,10 +662,60 @@ const daysLeft=x=>x&&x.exp?Math.round((parseD(x.exp)-parseD(today()))/864e5):nul
 const pFill=k=>{const x=S.pantry[k];if(!x||typeof x.g!=='number')return 1;const m=x.max||x.g;return m?Math.min(1,x.g/m):1};
 function isLow(k){const x=S.pantry[k];if(!x||typeof x.g!=='number')return false;const c=S.cat[k];const m=x.max||x.g;if(c&&c.pc&&x.g<c.pc*1.5&&m>c.pc*2)return true;return m>0&&x.g<=m*.25}
 const inShop=k=>S.shop.some(s=>s.key===k&&!s.done);
+// ---------- 🧺 категории трат (для статистики «на что уходят деньги»)
+const SPC={meat:['🥩','Мясо и рыба','#ef4444'],dairy:['🥛','Молочное','#60a5fa'],veg:['🥬','Овощи, фрукты','#22c55e'],sweet:['🍫','Сладкое','#a855f7'],snack:['🍿','Снеки','#f59e0b'],drink:['🥤','Напитки','#06b6d4'],
+  bread:['🍞','Хлеб','#eab308'],dry:['🌾','Бакалея','#d4a373'],frozen:['🧊','Заморозка','#93c5fd'],home:['🧴','Для дома','#94a3b8'],other:['📦','Другое','#64748b']};
+const SECSP={veg:'veg',dairy:'dairy',meat:'meat',frozen:'frozen',dry:'dry',can:'dry',spice:'dry',bread:'bread'};
+const SPRE=[['sweet',/sweet|chocola|schoko|candy|candies|confection|biscuit|cookie|keks|kuchen|cake|dessert|ice-cream|speiseeis|gummi|haribo|nutella|bonbon|praline|wafer|waffel|milka|ritter|kinder|шокол|конфет|печень|торт|пирожн|морожен|сладк|вафл|мармелад|зефир|десерт/],
+  ['snack',/salty-snack|snack|crisps|chips|flips|popcorn|cracker|pretzel|brezel|salzstang|чипс|сухарик|снек|попкорн|крекер/],
+  ['drink',/beverage|drinks|getränk|wasser|water|saft|juice|cola|limonade|soda|bier\b|beer|wein\b|wine|kaffee|coffee|\btee\b|\btea\b|напит|\bсок|вода|кола|пиво|вино|кофе|\bчай|лимонад|энергетик/],
+  ['home',/салфет|бумаг|мыло|порош|шампун|губк|пакет|моющ|туалет|зубн|papier|seife|spülmittel|waschmittel|tücher/],
+  ['meat',/meat|fleisch|wurst|sausage|poultr|chicken|hähnchen|pute|rind|schwein|fish|fisch|lachs|seafood|мяс|фарш|кур|колбас|сосис|рыб|ветчин|бекон/],
+  ['dairy',/dair|milk|milch|cheese|käse|yogh?urt|joghurt|quark|skyr|butter|sahne|\beggs?\b|молок|сыр|йогурт|творог|кефир|сливк|яйц|скир/],
+  ['bread',/bread|\bbrot|bakery|brötchen|toast|хлеб|булк|батон|багет/],['frozen',/frozen|tiefkühl|заморож/],
+  ['veg',/fruit|vegetable|\bobst|gemüse|salad|овощ|фрукт|яблок|банан|помидор|огур|картоф|ягод/],
+  ['dry',/pasta|\brice|cereal|flour|nudel|reis|müsli|canned|sauce|spice|\boil|макарон|\bрис|круп|мука|консерв|соус|масло/]];
+const SWK=new Set(['choco','cocoa','honey']);
+function spCat(k,name,tags){if(k&&S.cat[k])return SWK.has(k)?'sweet':SECSP[S.cat[k].sec]||'other';
+  const t=(String(name||'')+' '+(tags||[]).join(' ')).toLowerCase().replace(/plant-based-foods-and-beverages|plant-based-foods/g,'');for(const[c,re]of SPRE)if(re.test(t))return c;return'other'}
+function entCats(e){const a=+e.amt||0;if(e.c)return e.c;if(e.cg)return{[e.cg]:a};if(e.n)return{[spCat(findKey(e.n),e.n)]:a};return{other:a}}
+function monthMoney(m){const es=S.budget.entries.filter(e=>e.d.startsWith(m));const spent=es.reduce((a,e)=>a+(+e.amt||0),0),saved=es.reduce((a,e)=>a+(+e.saved||0),0);
+  const cats={};for(const e of es)for(const[c,v]of Object.entries(entCats(e)))cats[c]=(cats[c]||0)+(+v||0);return{es,spent,saved,cats:Object.entries(cats).filter(x=>x[1]>0.004).sort((a,b)=>b[1]-a[1])}}
+function catBars(cats,tot){return hbar(cats.map(([c,v])=>[(SPC[c]||SPC.other)[0]+' '+(SPC[c]||SPC.other)[1],v,(SPC[c]||SPC.other)[2]]),v=>eur(v)+(tot?` · ${Math.round(v/tot*100)}%`:''))}
+function moneyCard(){const m=today().slice(0,7);const M=monthMoney(m);
+  return`<div class="card" style="text-align:left"><h2>💶 Деньги в ${MONP[new Date().getMonth()]}</h2>${M.es.length?`<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><span>Потратили</span><b>${eur(M.spent)}</b></div><div class="stat"><span>Без скидок было бы</span><b>${eur(M.spent+M.saved)}</b></div><div class="stat"><span>Сэкономили</span><b style="color:var(--pp)">${eur(M.saved)}</b></div></div>
+   ${M.cats.length?`<div class="sec">На что тратим</div>${catBars(M.cats.slice(0,6),M.spent)}`:''}${M.cats.some(x=>x[0]==='other')?'<p class="note" style="margin-bottom:0">«Другое» — суммы, записанные без товаров. Сканер и список покупок раскладывают траты сами.</p>':''}`:'<p class="note">Пока нет покупок за месяц. Сканируйте покупки или отмечайте их в списке — здесь появятся траты по категориям: сладкое, мясо, напитки…</p>'}
+   <button class="btn full" data-act="stats" style="margin-top:10px">📊 Все месяцы и подробности</button></div>`}
+
+// ---------- 🛒 автоматически в список покупок: закончилось или просрочено
+const expired=p=>!!(p&&p.exp&&p.exp<today());
+function autoShop(k,name,why){if(!k)return;const id='a_'+String(k).replace(/[^a-zA-Z0-9_]/g,'').slice(0,40);if(S.shop.some(x=>x.key===k&&!x.done))return;
+  const x={name:String(name||k).slice(0,60),key:k,done:false,at:Date.now(),auto:why};const i=S.shop.findIndex(y=>y.id===id);if(i>=0)S.shop[i]={id,...x};else S.shop.push({id,...x});save('shop/'+id,x)}
+let _ae=0;function autoExpired(){if(!S.loaded||Date.now()-_ae<4000)return;_ae=Date.now();let nd=null;
+  for(const k in S.pantry){const p=S.pantry[k];if(!expired(p)||p.as)continue;p.as=1;save('pantry/'+k,p);nd=nd||(S.plan?needs():{});if(!nd[k])autoShop(k,S.cat[k]?S.cat[k].ru:p.name||k,'exp')}}
+// лучшая цена для вписанного вручную («Филадельфия» → где дешевле всего по акции)
+function shopBest(x){if(!x||x.done)return null;let{m,sim}=favDeals({q:x.name,k:x.key});if(sim&&x.key&&S.cat[x.key]&&normQ(x.name)===normQ(S.cat[x.key].ru))sim=false;return m.length?{d:m[0],sim,n:m.length}:null}
+function shopBestTag(x){const b=shopBest(x);if(!b)return x.key&&S.cat[x.key]&&S.cat[x.key].pk?`<small>сейчас без скидок · обычно ≈${eur(S.cat[x.key].pk)}/${isLiq(x.key)?'л':'кг'}</small>`:'';const d=b.d,off=Math.round(pctOff(d)*100);
+  return`<small style="color:var(--pp)">🏷️ ${b.sim?'похожее по акции':'выгоднее всего'}: <b>${esc(STORES[d.st]||d.st)} ${eur(d.pr)}</b>${off>=5?` −${off}%`:''}${b.sim?' · '+esc((d.b?d.b+' ':'')+d.ti):''}${dTo(d)}</small>`}
+// ---------- 📷 сканер покупок: акция на этот товар, цена, магазин
+function scDeals(p,k){const ok=d=>S.settings.stores[d.st]!==false&&(!d.to||d.to>=today());const tx=d=>fpN((d.b||'')+' '+d.ti+' '+(d.ds||''));
+  const br=fpN((p.brands||'').split(',')[0]).split(' ')[0]||'';const ws=fpN(p.product_name_de||p.product_name||'').split(' ').filter(w=>w.length>2&&w!==br).slice(0,4);
+  const same=S.deals.filter(d=>{if(!ok(d))return false;const t=tx(d);if(br&&br.length>2)return t.includes(br)&&(k?d.k===k||ws.some(w=>t.includes(w)):ws.some(w=>t.includes(w)));return ws.length>=2&&ws.every(w=>t.includes(w))}).sort((a,b)=>a.pr-b.pr);
+  const sim=k?S.deals.filter(d=>ok(d)&&d.k===k&&!same.includes(d)).sort((a,b)=>(a.kg&&b.kg?a.kg-b.kg:a.pr-b.pr)):[];return{same,sim}}
+function scDealBox(p,k){const{same,sim}=scDeals(p,k);const d=same[0]||sim[0];if(!d)return`<p class="note" style="margin:0 0 10px">Сейчас этот товар не по акции в ваших магазинах.</p>`;const off=Math.round(pctOff(d)*100);const fut=d.fr&&d.fr>today();
+  return`<div class="scdeal ${same[0]?'':'sim'}"><b>🏷️ ${same[0]?(fut?'Будет по акции':'Этот товар по акции'):'Похожее по акции'}</b><span>${esc(STORES[d.st]||d.st)} · <b>${eur(d.pr)}</b>${d.old&&d.old>d.pr?` <s>${eur(d.old)}</s>`:''}${off>=5?` −${off}%`:''}${fut?` · с ${d.fr.slice(8)}.${d.fr.slice(5,7)}`:dTo(d)}</span>${same[0]?'':`<small>${esc((d.b?d.b+' ':'')+d.ti)}</small>`}${same[0]&&same.length>1?`<small>Самая низкая цена — ещё ${same.length-1} ${same.length===2?'магазин':'предл.'} дороже</small>`:''}${same[0]&&sim.length?`<small>+ ${sim.length} похожих товаров по акции</small>`:''}</div>`}
+function scCart(){const C=SC.cart||[];if(!C.length)return'';const t=C.reduce((a,x)=>a+(x.amt||0),0),sv=C.reduce((a,x)=>a+(x.saved||0),0);
+  return`<div class="card sccart"><div class="row"><b class="sp">🧾 Отсканировано: ${C.length}</b>${t?`<b>${eur(t)}</b>`:''}</div><small class="note" style="display:block;margin:4px 0 0">${C.slice(-4).map(x=>esc(x.n)).join(' · ')}${sv>0.01?` · <span style="color:var(--pp);font-weight:700">сэкономили ${eur(sv)}</span>`:''}</small>
+   <button class="btn sm pri" data-scdone style="margin-top:8px">Готово</button></div>`}
+function scInList(p,k){const L=S.plan?buildList().items.find(i=>i.key===k&&!isChecked(k)):null;const nm=fpN(scLbl(p));const m=S.shop.find(x=>!x.done&&(k&&x.key===k||fpN(x.name).split(' ').filter(w=>w.length>3).some(w=>nm.includes(w))));return{L,m}}
+// ---------- 🍳 техника на кухне
+const EQ=[['oven','Духовка',/духов|противен|противн/],['blender','Блендер',/блендер/],['micro','Микроволновка',/микроволн|свч/],['toaster','Тостер',/тостер/]];
+const _eq={};function needsEq(r){if(_eq[r.id]===undefined){const t=(r.st||[]).join(' ').toLowerCase();_eq[r.id]=EQ.filter(([,,re])=>re.test(t)).map(x=>x[0])}return _eq[r.id]}
+const eqOk=r=>{const no=S.settings.noEq||[];return!no.length||!needsEq(r).some(e=>no.includes(e))};
 function pantryDel(k){const was=S.pantry[k];if(!was)return;delete S.pantry[k];del('pantry/'+k);render();if(sheetKind)drawSheet();
   toastUndo(`Удалено: ${S.cat[k]?S.cat[k].ru:(was.name||'продукт')}`,()=>{S.pantry[k]=was;save('pantry/'+k,was);render();if(sheetKind)drawSheet()})}
-function pantryAdd(k,g,name,ex){const cur=S.pantry[k];let v=cur&&typeof cur.g==='number'?cur.g:(cur?0:0);v=Math.max(0,v+g);
-  if(v<=0&&cur&&typeof cur.g==='number'||v<=0&&!cur){if(cur){delete S.pantry[k];del('pantry/'+k)}return}
+function pantryAdd(k,g,name,ex){let cur=S.pantry[k];if(g>0&&cur&&cur.exp&&cur.exp<today())cur=null;let v=cur&&typeof cur.g==='number'?cur.g:(cur?0:0);v=Math.max(0,v+g);
+  if(v<=0&&cur&&typeof cur.g==='number'||v<=0&&!cur){if(cur){delete S.pantry[k];del('pantry/'+k);if(g<0&&!(S.plan&&needs()[k]))autoShop(k,S.cat[k]?S.cat[k].ru:cur.name||k,'out')}return}
   const doc={at:Date.now(),g:Math.round(v)};if(name||cur&&cur.name)doc.name=name||cur.name;for(const f of['nut','u','lbl'])if(ex&&ex[f]!=null)doc[f]=ex[f];else if(cur&&cur[f]!=null)doc[f]=cur[f];
   const had=cur&&typeof cur.g==='number'&&cur.g>0;doc.max=g>0?Math.round(had?Math.max(cur.max||cur.g,v):v):Math.round((cur&&cur.max)||v);
   const sd=shelfDays(k);if(g>0&&sd)doc.exp=had&&cur.exp?cur.exp:dkey(addD(new Date(),sd));else if(cur&&cur.exp)doc.exp=cur.exp;
@@ -670,20 +728,22 @@ const parseAmt=(v,liq)=>{const t=String(v||'').toLowerCase().replace(',','.');co
 const UL=k=>isLiq(k)?'мл':'г';
 function toGrams(k,q,u){const it=S.cat[k];if(u==='pc')return q*(it&&it.pc?it.pc:(it&&it.pack)||100);if(u==='pk')return q*((it&&it.pack)||500);return q*UNITS[u][1]}
 function expTxt(n){return n==null?'':n<0?'просрочено':n===0?'сегодня':n===1?'завтра':'ещё '+n+' дн.'}
-function pRow(k,mode){const c=S.cat[k];const p=S.pantry[k];const n=daysLeft(p);const f=pFill(k);const low=isLow(k);
+function pRow(k,mode){const c=S.cat[k];const p=S.pantry[k];const n=daysLeft(p);const f=pFill(k);const low=isLow(k);const bad=n!=null&&n<0;
   const col=n!=null&&n<=1?'var(--warn)':n!=null&&n<=3||low?'var(--tasty)':'var(--pp)';
   const right=mode==='low'?(inShop(k)?'<span class="pill grey">в списке ✓</span>':`<button class="btn sm or" data-tolist="${esc(k)}">＋ в список</button>`):mode==='exp'?`<button class="btn sm" data-usek="${esc(k)}">Рецепты</button>`:`<span class="qty">${typeof p.g==='number'?fmtQ(k,p.g):'есть'}</span>`;
+  if(bad)return`<div class="li pr bad" data-swdel="${esc(k)}"><button class="t" data-pitem="${esc(k)}" style="text-align:left"><b>${esc(c?c.ru:p.name)}</b><small>просрочено ${p.exp.slice(8)}.${p.exp.slice(5,7)} · ${inShop(k)||(S.plan&&needLeft()[k])?'уже в списке покупок 🛒':'не будет учитываться'}</small></button><button class="btn sm" data-pdel="${esc(k)}">Выбросить</button></div>`;
   return`<div class="li pr" data-swdel="${esc(k)}"><button class="t" data-pitem="${esc(k)}" style="text-align:left"><b>${esc(c?c.ru:p.name)}${n!=null&&n<=3&&mode!=='exp'?` <span class="dot" style="background:${col}"></span>`:''}</b><small>${mode?`${typeof p.g==='number'?fmtQ(k,p.g):'есть'}${n!=null?' · '+expTxt(n):''}`:`${esc(c?c.de:'')}${n!=null?' · '+expTxt(n):''}`}</small>${typeof p.g==='number'?`<span class="fill"><i style="width:${Math.round(f*100)}%;background:${col}"></i></span>`:''}</button>${right}</div>`}
 function homeView(){const ks=Object.keys(S.pantry);
-  let h=`<div class="qa">${[['buyform','🧾','Купил'],['scan','📷','Сканер'],['cookhome','🍳','Что готовить'],['need','📝','Нет дома']].map(([a,e,t])=>`<button data-act="${a}"><span>${e}</span>${t}</button>`).join('')}</div>`;
+  let h=`<div class="qa">${[['scanbuy','📷','Сканер покупок'],['buyform','🧾','Купил'],['cookhome','🍳','Что готовить'],['need','📝','Нет дома']].map(([a,e,t])=>`<button data-act="${a}"><span>${e}</span>${t}</button>`).join('')}</div>`;
   if(!ks.length)return h+`<div class="empty"><div class="big">🧊</div>Холодильник пуст. Нажмите «Купил» или отмечайте покупки в списке — продукты появятся здесь с количеством и сроком.</div>`;
-  const exp=ks.filter(k=>{const n=daysLeft(S.pantry[k]);return n!=null&&n<=2}).sort((a,b)=>daysLeft(S.pantry[a])-daysLeft(S.pantry[b]));
-  const low=ks.filter(k=>isLow(k)&&!exp.includes(k));
+  const bad=ks.filter(k=>expired(S.pantry[k]));const exp=ks.filter(k=>{const n=daysLeft(S.pantry[k]);return n!=null&&n<=2&&n>=0}).sort((a,b)=>daysLeft(S.pantry[a])-daysLeft(S.pantry[b]));
+  const low=ks.filter(k=>isLow(k)&&!exp.includes(k)&&!bad.includes(k));
+  if(bad.length)h+=`<div class="card badc"><h2>🚫 Просрочено</h2><p class="note" style="margin-top:-4px">Уже добавил в список покупок. Выбросьте — или поправьте дату, если ещё нормальное.</p><div class="list">${bad.map(k=>pRow(k,'')).join('')}</div></div>`;
   h+=`<div class="tiles"><div class="tile"><b>${ks.length}</b><span>продуктов</span></div><div class="tile ${low.length?'o':''}"><b>${low.length}</b><span>заканчивается</span></div><div class="tile ${exp.length?'r':''}"><b>${exp.length}</b><span>скоро испортится</span></div></div>`;
   if(exp.length)h+=`<div class="card"><h2>⏳ Съешьте в первую очередь</h2><div class="list">${exp.map(k=>pRow(k,'exp')).join('')}</div><button class="btn full" data-act="cookexp" style="margin-top:8px">🍳 Что приготовить из этого</button></div>`;
   if(low.length)h+=`<div class="card"><div class="row"><h2 class="sp">🛒 Заканчивается</h2>${low.some(k=>!inShop(k))?'<button class="btn sm pri" data-act="lowall">Всё в список</button>':''}</div><div class="list">${low.map(k=>pRow(k,'low')).join('')}</div></div>`;
   const bySec={};for(const k of ks){const c=S.cat[k];const sec=c?c.sec:'other';(bySec[sec]=bySec[sec]||[]).push(k)}
-  h+=`<div class="card" style="padding:6px 16px">`;for(const sec of Object.keys(S.sec).concat('other')){const a=bySec[sec];if(!a)continue;h+=`<div class="sec">${esc(S.sec[sec]||'Другое')}</div><div class="list">${a.map(k=>pRow(k,'')).join('')}</div>`}h+=`</div>`;
+  h+=`<div class="card" style="padding:6px 16px">`;for(const sec of Object.keys(S.sec).concat('other')){const a=(bySec[sec]||[]).filter(k=>!bad.includes(k));if(!a.length)continue;h+=`<div class="sec">${esc(S.sec[sec]||'Другое')}</div><div class="list">${a.map(k=>pRow(k,'')).join('')}</div>`}h+=`</div>`;
   h+=`<div class="note" style="margin:0 4px 12px">Полоска — сколько осталось от купленного. Нажмите на продукт, чтобы поправить количество или срок. «Приготовили» списывает продукты само.</div>`;
   return h}
 function buyFormView(){const keys=Object.entries(S.cat).filter(([k,c])=>c.pk);return`<form id="buyf">
@@ -691,7 +751,8 @@ function buyFormView(){const keys=Object.entries(S.cat).filter(([k,c])=>c.pk);re
   <div class="g2"><label class="fld"><span>Сколько</span><input type="text" inputmode="decimal" id="bfq" placeholder="18" required></label><label class="fld"><span>Единица</span><select id="bfu">${Object.entries(UNITS).map(([u,[n]])=>`<option value="${u}">${n}</option>`).join('')}</select></label>
   <label class="fld"><span>Магазин</span><select id="bfs">${Object.entries(STORES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}<option value="other">Другой</option></select></label><label class="fld"><span>Цена, € (необяз.)</span><input type="text" inputmode="decimal" id="bfp" placeholder="3,49"></label></div>
   <label class="tg"><input type="checkbox" id="bfsale"> Было по акции 🏷️</label>
-  <button class="btn pri full" style="margin-top:8px">Добавить в холодильник</button></form><p class="note">Цена попадёт в бюджет, количество — в холодильник.</p>`}
+  <button class="btn pri full" style="margin-top:8px">Добавить в холодильник</button></form><p class="note">Цена попадёт в бюджет, количество — в холодильник.</p><button class="btn full" data-act="scanbuy">📷 Быстрее: отсканировать штрихкоды</button>`}
+function eqNote(r){const n=needsEq(r);return n.length?`<p class="note">Понадобится: ${EQ.filter(e=>n.includes(e[0])).map(e=>e[1].toLowerCase()).join(', ')}</p>`:''}
 function pitemView(k){const c=S.cat[k],p=S.pantry[k];if(!p)return'<p class="empty">Уже нет.</p>';const g=typeof p.g==='number'?p.g:'';
   return`<form id="pqf" data-k="${esc(k)}"><label class="fld"><span>Сколько осталось, ${UL(k)}${c&&c.pc?` (1 шт. ≈ ${c.pc} г)`:''}${isLiq(k)?' · можно «1,5 л»':''}</span><input type="text" inputmode="decimal" id="pqv" value="${g}" placeholder="например 500"></label>
   <div class="chips">${[-50,-100,-250,'+100','+250','+500'].map(v=>`<button type="button" class="chip" data-padj="${v}">${v} ${UL(k)}</button>`).join('')}</div>
@@ -875,7 +936,7 @@ function profileView(){const p=meP();const A=achState(p.id);const c=A.c;const go
   return`<div class="prof"><div class="av">${esc((p.name||'?')[0].toUpperCase())}</div><h2>${esc(p.name)}</h2><div class="note">Уровень ${A.level} · ${got} из ${ACH.length} ачивок</div>
    <div class="lvl"><i style="width:${Math.round(A.into/A.need*100)}%"></i></div><div class="note">${A.into} / ${A.need} очков до уровня ${A.level+1}</div></div>
    <div class="chips" style="justify-content:center;margin:10px 0">${S.settings.people.map(x=>`<button class="chip ${x.id===S.me?'on':''}" data-pview="${x.id}">${esc(x.name)}</button>`).join('')}</div>
-   <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px"><div class="stat"><span>Блюд</span><b>${c.dishes}</b></div><div class="stat"><span>Рецептов</span><b>${c.distinct}</b></div><div class="stat"><span>Сэкономлено</span><b style="color:var(--pp)">${c.saved} €</b></div></div>
+   <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px"><div class="stat"><span>Блюд</span><b>${c.dishes}</b></div><div class="stat"><span>Рецептов</span><b>${c.distinct}</b></div><div class="stat"><span>Сэкономлено</span><b style="color:var(--pp)">${c.saved} €</b></div></div>${moneyCard()}
    <div class="achs">${A.list.slice().sort((x,y)=>(y.t>0)-(x.t>0)||(x.hid?1:0)-(y.hid?1:0)).map(a=>{const hidden=a.hid&&!a.t;const pc=a.max?100:Math.round(Math.min(1,a.v/a.next)*100);
      return`<div class="ach ${a.t?'on t'+Math.min(4,a.t):''}">${a.t?`<span class="tier">${TIERN[Math.min(4,a.t)]}</span>`:''}<div class="bd">${hidden?'❓':a.e}</div><b>${hidden?'Секрет':esc(a.n)}</b><small>${hidden?'откроется само':a.max?'максимум!':`${fmtN(a.v)} / ${a.next}`}</small>${hidden||a.max?'':`<div class="pg"><i style="width:${pc}%"></i></div>`}</div>`}).join('')}</div>
    <p class="note" style="text-align:center;margin-top:14px">Ачивки считаются, когда вы жмёте «Съел» или «Приготовили», пьёте воду, записываете покупки и вес. Секретные открываются сами — и их непросто получить.</p>`}
@@ -901,6 +962,7 @@ function statsView(){const base=new Date();base.setDate(1);base.setMonth(base.ge
   const cooked=Object.entries((S.hstats.cookd)||{}).filter(([d])=>d.startsWith(m)).reduce((a,[,v])=>a+v,0);
   let h=`<div class="row" style="justify-content:center;gap:14px;margin-bottom:12px"><button class="ib" data-stm="-1" aria-label="Предыдущий месяц">‹</button><h2 style="margin:0;min-width:170px;text-align:center">${mn}</h2><button class="ib" data-stm="1" aria-label="Следующий месяц" ${S.stm>=0?'disabled style="opacity:.3"':''}>›</button></div>`;
   h+=`<div class="tiles"><div class="tile"><b>${Math.round(spent)}€</b><span>потрачено${lim?' из '+lim:''}</span></div><div class="tile"><b style="color:var(--pp)">${Math.round(saved)}€</b><span>сэкономлено</span></div><div class="tile"><b>${cooked}</b><span>готовок</span></div></div>`;
+  const MM2=monthMoney(m);if(es.length)h+=`<div class="card"><h2>🧺 На что ушли деньги</h2><p class="note" style="margin-top:-4px">Без скидок заплатили бы <b>${eur(spent+saved)}</b> — экономия <b style="color:var(--pp)">${eur(saved)}</b>${spent+saved>0?` (${Math.round(saved/(spent+saved)*100)}%)`:''}.</p>${catBars(MM2.cats,spent)}${MM2.cats.some(x=>x[0]==='other')?'<p class="note" style="margin-bottom:0">«Другое» — покупки, записанные одной суммой без товаров.</p>':''}</div>`;
   if(lim)h+=`<div class="card"><div class="row" style="justify-content:space-between;font-size:14px"><span>Бюджет месяца</span><b style="color:${spent>lim?'var(--warn)':'var(--pp)'}">${spent>lim?'перерасход '+eur(spent-lim):'осталось '+eur(lim-spent)}</b></div><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,spent/lim*100)}%;${spent>lim?'background:var(--warn)':''}"></i></div></div>`;
   const bySt={};for(const e of es)bySt[e.st]=(bySt[e.st]||0)+(+e.amt||0);const stRows=Object.entries(bySt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[SHORT[k]||k,v]);
   if(stRows.length)h+=`<div class="card"><h2>🏪 По магазинам</h2>${hbar(stRows,v=>eur(v))}</div>`;
@@ -922,7 +984,7 @@ function budgetView(){const m=today().slice(0,7);const es=S.budget.entries.filte
   ${lim?`<div class="bar" style="margin-top:12px"><i style="width:${Math.min(100,spent/lim*100)}%;${spent>lim?'background:var(--warn)':''}"></i></div>`:'<button class="btn sm" data-open="settings" style="margin-top:10px">Задать лимит на месяц</button>'}
   <p class="note" style="margin-bottom:0">Экономия на акциях за месяц: <b style="color:var(--pp)">${eur(saved)}</b></p></div>
   <div class="card"><h2>Записать покупку</h2><form id="bf" class="g2"><input type="number" step="0.01" id="ba" placeholder="Сумма, €" inputmode="decimal" aria-label="Сумма"><select id="bs" aria-label="Магазин">${Object.entries(STORES).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select><button class="btn pri" style="grid-column:1/-1">Записать</button></form></div>
-  <div class="card"><h2>Покупки за месяц</h2>${es.length?`<div class="list">${es.slice().reverse().map(e=>`<div class="li">${stb(e.st)}<div class="t"><b>${eur(+e.amt||0)}</b><small>${fmtDate(e.d)}${e.saved?` · сэкономили ${eur(+e.saved)}`:''}</small></div><button class="ib" style="box-shadow:none" data-bdel="${esc(e.id)}" aria-label="Удалить">✕</button></div>`).join('')}</div>`:'<p class="note">Пока пусто.</p>'}</div>`;
+  <div class="card"><h2>Покупки за месяц</h2>${es.length?`<div class="list">${es.slice().reverse().map(e=>`<div class="li">${stb(e.st)}<div class="t"><b>${eur(+e.amt||0)}${e.n?` · <span style="font-weight:600">${esc(e.n)}</span>`:''}</b><small>${fmtDate(e.d)}${e.saved?` · сэкономили ${eur(+e.saved)}`:''}</small></div><button class="ib" style="box-shadow:none" data-bdel="${esc(e.id)}" aria-label="Удалить">✕</button></div>`).join('')}</div>`:'<p class="note">Пока пусто.</p>'}</div>`;
   return h}
 
 // settings
@@ -932,6 +994,7 @@ function settingsView(){const st=S.settings;const dl=st.exclude.map(k=>S.cat[k]?
   <div class="card"><h2>Ограничения</h2><label class="tg"><input type="checkbox" data-set="noPork" ${st.noPork?'checked':''}> Без свинины</label><label class="tg"><input type="checkbox" data-set="noFish" ${st.noFish?'checked':''}> Без рыбы и морепродуктов</label>
    <label class="fld" style="margin-top:8px"><span>Нелюбимые продукты</span><form id="exf" class="row"><input type="text" id="exi" list="catl2" placeholder="например: грибы" aria-label="Нелюбимый продукт"><button class="btn sm">＋</button></form><datalist id="catl2">${Object.values(S.cat).map(c=>`<option value="${esc(c.ru)}">`).join('')}</datalist></label>
    <div class="chips">${st.exclude.map((k,i)=>`<button class="chip" data-unex="${esc(k)}">${esc(dl[i])} ✕</button>`).join('')}</div></div>
+  <div class="card"><h2>🍳 Что есть на кухне</h2><p class="note" style="margin-top:-4px">Снимите галочку — рецепты, где это нужно, пропадут из меню и поиска.</p>${EQ.map(([k,n])=>`<label class="tg"><input type="checkbox" data-eq="${k}" ${(st.noEq||[]).includes(k)?'':'checked'}> ${n}</label>`).join('')}<p class="note" style="margin-bottom:0">Плита есть всегда. Без духовки: ${allRec().filter(r=>needsEq(r).includes('oven')).length} рецептов скроется.</p></div>
   <div class="card"><h2>Магазины</h2>${Object.entries(STORES).map(([k,v])=>`<label class="tg"><input type="checkbox" data-store="${k}" ${st.stores[k]!==false?'checked':''}> ${stb(k)} ${esc(v)}</label>`).join('')}</div>
   <div class="card"><h2>Бюджет</h2><input type="number" id="bud" value="${st.budget||''}" placeholder="Лимит на месяц, €" inputmode="numeric" aria-label="Лимит на месяц"></div>
   <div class="card"><h2>Люди и цели</h2>${st.people.map((p,i)=>`<div style="margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)"><div class="g2">
@@ -966,7 +1029,7 @@ function recipeView(r){const sv=S.rv||S.settings.servings||2;const f=sv/r.y;cons
   <div class="row" style="gap:8px;margin:10px 0 14px"><button class="chip ${S.prefs.rate[r.id]===1?'on g':''}" data-rate="${r.id}:1">👍 Понравилось</button><button class="chip" data-rate="${r.id}:-1">👎 Не предлагать</button></div>
   ${(()=>{const miss=missing(r);return miss.length?`<div class="banner" style="background:var(--card2)">Не хватает: ${miss.slice(0,6).map(k=>esc(S.cat[k].ru.toLowerCase())).join(', ')}${miss.length>6?'…':''}. ${isLater(r.id)?'Уже добавлено в список покупок.':'Нажмите «Приготовить позже» — недостающее попадёт в список.'}</div>`:`<div class="banner" style="background:var(--pp2)">✅ Всё нужное есть дома</div>`})()}
   <div class="row" style="gap:6px;flex-wrap:wrap;margin:-4px 0 14px"><span class="note" style="margin:0">В папку:</span>${(S.folders.list||[]).map(x=>`<button class="chip ${x.ids.includes(r.id)?'on g':''}" data-fold="${x.id}:${r.id}">${esc(x.e)} ${esc(x.name)}${x.ids.includes(r.id)?' ✓':''}</button>`).join('')}<button class="chip" data-act="newfolder" data-forrec="${r.id}">＋ новая</button></div>
-  <div class="card"><div class="row"><h2 class="sp" style="margin:0">Ингредиенты</h2><div class="stepper"><button data-rv="-1" aria-label="Меньше порций">−</button><b style="min-width:70px;text-align:center">${sv} порц.</b><button data-rv="1" aria-label="Больше порций">＋</button></div></div>
+  ${eqNote(r)}<div class="card"><div class="row"><h2 class="sp" style="margin:0">Ингредиенты</h2><div class="stepper"><button data-rv="-1" aria-label="Меньше порций">−</button><b style="min-width:70px;text-align:center">${sv} порц.</b><button data-rv="1" aria-label="Больше порций">＋</button></div></div>
   <div class="list" style="margin-top:6px">${r.i.map(([k,g])=>{const c=S.cat[k];if(!c)return'';const d=bestDeal(k);const sale=d&&c.pk&&d.kg<c.pk*.95;
     return`<div class="li"><div class="t"><b>${esc(c.de)}</b><small>${esc(c.ru)}${pg(k)>=g*f?' · <span style="color:var(--pp)">есть дома</span>':pg(k)>0?' · <span style="color:var(--tasty)">дома мало</span>':''}</small></div><div class="price" style="font-weight:600">${k==='spices'||k==='broth'?'по вкусу':fmtQ(k,g*f)}${sale?`<s style="color:var(--pp);text-decoration:none">${SHORT[d.st]} ${eur(d.kg)}/кг</s>`:''}</div></div>`}).join('')}</div>
   <p class="note">Итого ≈ ${eur(tot)} за ${sv} порц.</p></div>
@@ -1012,7 +1075,7 @@ function drawSheet(){const sh=$('#sheet');let t='',b='';
   else if(sheetKind==='eatc'){t='Съел — по продуктам';b=eatCView()}
   else if(sheetKind==='myrec'){t=MR&&MR.id?'Изменить рецепт':'Свой рецепт';b=myRecView()}
   else if(sheetKind==='profile'){t='Профиль';b=profileView()}
-  else if(sheetKind==='scan'){t='Сканер';b=scanView()}
+  else if(sheetKind==='scan'){t=SC.buy?'Сканер покупок':'Сканер';b=scanView()}
   else if(sheetKind==='stats'){t='Статистика';b=statsView()}
   else if(sheetKind==='buyform'){t='Купил';b=buyFormView()}
   else if(sheetKind==='pitem'){const c=S.cat[sheetArg];t=esc(c?c.ru:(S.pantry[sheetArg]||{}).name||'Продукт');b=pitemView(sheetArg)}
@@ -1131,18 +1194,24 @@ async function gotCode(code){code=String(code).replace(/\D/g,'');if(!code||SC.bu
   const cache=ls.get('bc_cache',{});let prod=cache[code];
   if(!prod){try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_de,brands,quantity,product_quantity,product_quantity_unit,nutriments,categories_tags,image_front_small_url`);const j=await r.json();if(j&&j.status===1&&j.product){prod=j.product;cache[code]=prod;ls.set('bc_cache',cache)}}catch(e){SC.err='Нет интернета — не смог найти товар.'}}
   SC.busy=false;SC.prod=prod||null;if(!prod&&!SC.err)SC.err='Товар не найден в базе Open Food Facts. Можно записать вручную.';S.hstats.scan=(S.hstats.scan||0)+1;save('home/stats',S.hstats);drawSheet()}
+function scBuyCard(p,k,pq,liq){const{same}=scDeals(p,k);const d=same.find(x=>!x.fr||x.fr<=today());const lst=ls.get('lastSt','aldi');const st=d?d.st:lst;const IL=scInList(p,k);
+  return`<div class="card"><h2>${SC.buy?'🧾 Купил':'🧊 В холодильник'}</h2>${IL.L||IL.m?`<p class="note" style="margin-top:-4px;color:var(--pp);font-weight:700">✓ Было в списке покупок — отмечу купленным</p>`:''}<form id="scpf">
+   <div class="g2"><label class="fld"><span>Сколько, ${liq?'мл':'г'}</span><input type="text" inputmode="decimal" id="scq" placeholder="${liq?'мл или «1 л»':'граммы'}" value="${pq||''}"></label><label class="fld"><span>Цена, €</span><input type="text" inputmode="decimal" id="scpr" placeholder="необяз." value="${d&&d.st===st?String(d.pr).replace('.',','):''}"></label></div>
+   <div class="g2"><label class="fld"><span>Магазин</span><select id="scst">${Object.entries(STORES).map(([x,v])=>`<option value="${x}" ${x===st?'selected':''}>${esc(v)}</option>`).join('')}</select></label><label class="tg" style="align-self:end;margin-bottom:12px"><input type="checkbox" id="scsale" ${d?'checked':''}> По акции 🏷️</label></div>
+   <button class="btn pri full">${SC.buy?'🧊 В холодильник → следующий':'🧊 Добавить'}</button></form><p class="note" style="margin-bottom:0">${k?'Попадёт как «'+esc(S.cat[k].ru)+'».':'Попадёт отдельным продуктом.'} Срок годности поставлю сам, КБЖУ запомню. Категория трат: ${(SPC[spCat(k,scLbl(p),p.categories_tags)]||SPC.other).slice(0,2).join(' ')}.</p></div>`}
 function scanView(){if(SC.busy)return`<div class="empty"><div class="big">🔎</div>Ищу товар ${esc(SC.code)}…</div>`;
   if(SC.code){const p=SC.prod;if(!p)return`<div class="banner">${esc(SC.err)}</div><button class="btn pri full" data-scanagain>📷 Сканировать снова</button><button class="btn full" data-act="buyform" style="margin-top:10px">Записать покупку вручную</button>`;
     const n=p.nutriments||{};const kc=Math.round(n['energy-kcal_100g']||(n['energy_100g']?n['energy_100g']/4.184:0));const pr=Math.round((n.proteins_100g||0)*10)/10;const name=p.product_name_de||p.product_name||'Товар';const k=bcKey(p);const pq=Math.round(+p.product_quantity||0)||'';const liq=scLiq(p),un=liq?'мл':'г';const pick=SC.pick!=null&&EC;const hk=k&&S.pantry[k]?k:S.pantry['b'+SC.code]?'b'+SC.code:null;const hp=hk&&S.pantry[hk];
     return`<div class="scp">${p.image_front_small_url?`<img src="${esc(p.image_front_small_url)}" alt="">`:'<div class="big">📦</div>'}<div><b>${esc(name)}</b><small>${esc(p.brands||'')}${p.quantity?' · '+esc(p.quantity):''}</small>${k?`<span class="pill pp" style="margin-top:6px">→ ${esc(S.cat[k].ru)}</span>`:''}</div></div>
      <div class="kbju"><div><b>${kc||'—'}</b><span>ккал/100${un}</span></div><div><b>${pr||'—'}</b><span>белок</span></div><div><b>${Math.round(n.fat_100g||0)}</b><span>жиры</span></div><div><b>${Math.round(n.carbohydrates_100g||0)}</b><span>углев.</span></div></div>
      ${pick?`<button class="btn pri full big" data-scpick style="margin-bottom:12px">✓ Использовать в записи «${esc(EC.n||'еда')}»</button>`:''}
-     <div class="card"><h2>Съел</h2>${hp?`<p class="note" style="margin-top:-4px">Дома: <b>${typeof hp.g==='number'?fmtQ(hk,hp.g):'есть'}</b>${hk!==k||!k?'':' · '+esc(S.cat[k].ru)}</p>`:''}
+     ${scDealBox(p,k)}${SC.buy?scBuyCard(p,k,pq,liq):''}
+     ${SC.buy?'':`<div class="card"><h2>Съел</h2>${hp?`<p class="note" style="margin-top:-4px">Дома: <b>${typeof hp.g==='number'?fmtQ(hk,hp.g):'есть'}</b>${hk!==k||!k?'':' · '+esc(S.cat[k].ru)}</p>`:''}
       <div class="chips" style="margin-bottom:8px">${[...new Set([liq?200:100,liq?250:150,liq?330:200,pq&&pq<=600?pq:0].filter(Boolean))].map(v=>`<button type="button" class="chip" data-scg="${v}">${v===pq?'целиком · ':''}${v} ${un}</button>`).join('')}</div>
-      <form id="scef" class="row"><input type="text" inputmode="decimal" id="scg" placeholder="${liq?'мл':'граммы'}" value="${pq&&pq<=400?pq:liq?250:100}" aria-label="Сколько"><button class="btn pri">＋ Записать</button></form>${hp?`<label class="tg" style="margin-top:8px"><input type="checkbox" id="scoff" checked> Списать из холодильника</label>`:''}</div>
-     <div class="card"><h2>В холодильник</h2><form id="scpf" class="row"><input type="text" inputmode="decimal" id="scq" placeholder="${liq?'мл или «1 л»':'граммы'}" value="${pq||''}" aria-label="Сколько"><button class="btn or">🧊 Добавить</button></form><p class="note" style="margin-bottom:0">${k?'Попадёт как «'+esc(S.cat[k].ru)+'» — будет учитываться в списке покупок и рецептах.':'Попадёт отдельным продуктом.'} КБЖУ этого товара запомнится — при записи еды посчитаю по нему.</p></div>
-     <button class="btn full" data-scanagain>📷 Сканировать ещё</button>`}
-  return`<div class="scbox"><video id="scv" playsinline muted autoplay></video><div class="scframe"></div></div><p class="note" style="text-align:center">Наведите камеру на штрихкод упаковки</p><p class="banner" id="scerr" ${SC.err?'':'hidden'}>${esc(SC.err)}</p>
+      <form id="scef" class="row"><input type="text" inputmode="decimal" id="scg" placeholder="${liq?'мл':'граммы'}" value="${pq&&pq<=400?pq:liq?250:100}" aria-label="Сколько"><button class="btn pri">＋ Записать</button></form>${hp?`<label class="tg" style="margin-top:8px"><input type="checkbox" id="scoff" checked> Списать из холодильника</label>`:''}</div>`}
+     ${SC.buy?'':scBuyCard(p,k,pq,liq)}
+     ${SC.buy?'':'<button class="btn full" data-scanagain>📷 Сканировать ещё</button>'}`}
+  return`${SC.buy?scCart()||'<p class="note" style="text-align:center;margin-top:-4px">Сканируйте покупки по очереди — каждая сразу попадёт в холодильник, а цена в траты месяца.</p>':''}<div class="scbox"><video id="scv" playsinline muted autoplay></video><div class="scframe"></div></div><p class="note" style="text-align:center">Наведите камеру на штрихкод упаковки</p><p class="banner" id="scerr" ${SC.err?'':'hidden'}>${esc(SC.err)}</p>
    <form id="scmf" class="row"><input type="text" inputmode="numeric" id="scm" placeholder="или введите цифры: 4001234567890" aria-label="Штрихкод"><button class="btn">Найти</button></form>`}
 // invent
 let inv={busy:false,res:null,err:''};
@@ -1204,6 +1273,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.mradd!==undefined){$('#mrrows').insertAdjacentHTML('beforeend',mrRow(null,''));const ins=document.querySelectorAll('.mrk');ins[ins.length-1].focus();return}
   if(d.mrdel!==undefined){t.closest('.mrrow').remove();return}
   if(d.act==='scan'){SC={stream:null,reader:null,prod:null,code:'',busy:false,err:''};openSheet('scan');return}
+  if(d.scdone!==undefined){const C=SC.cart||[];closeSheet();render();if(C.length)toast(`Записано ${C.length} покупок${C.some(x=>x.amt)?' на '+eur(C.reduce((a,x)=>a+x.amt,0)):''}`);return}
+  if(d.act==='scanbuy'){SC={stream:null,reader:null,prod:null,code:'',busy:false,err:'',buy:true,cart:[]};openSheet('scan');return}
   if(d.scanagain!==undefined){SC.code='';SC.prod=null;SC.err='';drawSheet();return}
   if(d.act==='fridge'){S.listSeg='home';S.tab='list';ls.set('tab','list');closeSheet();render();scrollTo(0,0);return}
   if(d.act==='stats'){S.stm=0;openSheet('stats');return}
@@ -1255,7 +1326,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.ms){S.settings.maxStores=d.ms;save('home/settings',S.settings);render();return}
   if(d.chk){buildListCache=buildList();const wk=S.plan.start;if(S.checks.wk!==wk)S.checks={wk,k:{}};S.checks.k=S.checks.k||{};const on=!S.checks.k[d.chk];if(on)S.checks.k[d.chk]=1;else delete S.checks.k[d.chk];
     save('home/checks',S.checks);const it=buildListCache&&buildListCache.items.find(x=>x.key===d.chk);S.checks.add=S.checks.add||{};if(on){const bg=it?it.bg:0;S.checks.add[d.chk]=bg;pantryAdd(d.chk,bg)}else{pantryAdd(d.chk,-(S.checks.add[d.chk]||0));delete S.checks.add[d.chk]}save('home/checks',S.checks);render();return}
-  if(d.mdone){const x=S.shop.find(s=>s.id===d.mdone);if(x){x.done=!x.done;save('shop/'+x.id,{name:x.name,key:x.key||null,done:x.done,at:x.at||Date.now()});if(x.done&&x.key&&!S.pantry[x.key])pantryAdd(x.key,S.cat[x.key]&&S.cat[x.key].pack||0);render()}return}
+  if(d.mdone){const x=S.shop.find(s=>s.id===d.mdone);if(x){x.done=!x.done;save('shop/'+x.id,{name:x.name,key:x.key||null,done:x.done,at:x.at||Date.now(),...(x.auto?{auto:x.auto}:{})});if(x.done&&x.key&&!S.pantry[x.key])pantryAdd(x.key,S.cat[x.key]&&S.cat[x.key].pack||0);render()}return}
   if(d.mdel){S.shop=S.shop.filter(s=>s.id!==d.mdel);del('shop/'+d.mdel);render();return}
   if(d.undo!==undefined){const f=undoFn;undoFn=null;$('#toast').classList.remove('on','act');if(f){f();toast('Вернул')}return}
   if(d.fpdel!==undefined){const L=favList().slice();const x=L.splice(+d.fpdel,1)[0];S.prefs.fp=L;save('home/prefs',S.prefs);render();toastUndo('Убрано: '+(x&&x.q),()=>{S.prefs.fp=favList().concat(x);save('home/prefs',S.prefs);render()});return}
@@ -1264,8 +1335,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.out){const k=d.out;delete S.pantry[k];del('pantry/'+k);addShop(S.cat[k]?S.cat[k].ru:k,S.cat[k]?k:null);render();toast('Убрано из кладовки и добавлено в список');return}
   if(d.quick){addShop(S.cat[d.quick].ru,d.quick);toast('Добавлено: '+S.cat[d.quick].ru);return}
   if(d.act==='bought'){const L=buildList();const rec=S.checks.rec||{};const ck=L.items.filter(i=>isChecked(i.key)&&!rec[i.key]);if(!ck.length){toast(Object.keys(rec).length?'Уже записано — отметьте новые покупки':'Сначала отметьте купленное галочками');return}
-    const byS={};for(const i of ck){byS[i.st]=byS[i.st]||{amt:0,saved:0};byS[i.st].amt+=i.cost;byS[i.st].saved+=i.save}
-    for(const[s,v]of Object.entries(byS))S.budget.entries.push({id:uid(),d:today(),st:s,amt:Math.round(v.amt*100)/100,saved:Math.round(v.saved*100)/100});
+    const byS={};for(const i of ck){byS[i.st]=byS[i.st]||{amt:0,saved:0,c:{}};byS[i.st].amt+=i.cost;byS[i.st].saved+=i.save;const cg=spCat(i.key);byS[i.st].c[cg]=Math.round(((byS[i.st].c[cg]||0)+i.cost)*100)/100}
+    for(const[s,v]of Object.entries(byS))S.budget.entries.push({id:uid(),d:today(),st:s,amt:Math.round(v.amt*100)/100,saved:Math.round(v.saved*100)/100,c:v.c});
     if(Object.keys(byS).length===1){S.hstats.oneStore=(S.hstats.oneStore||0)+1;save('home/stats',S.hstats)}
     save('home/budget',S.budget);S.checks.rec={...rec,...Object.fromEntries(ck.map(i=>[i.key,1]))};save('home/checks',S.checks);render();toast('Записано в бюджет');return}
   if(d.fav){S.prefs.fav[d.fav]?delete S.prefs.fav[d.fav]:S.prefs.fav[d.fav]=1;save('home/prefs',S.prefs);drawSheet();return}
@@ -1298,7 +1369,16 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
     if(f.id==='scef'){const m=g/100;const e={n:scLbl(p)+' · '+Math.round(g)+' '+un,k:Math.round(nu.kc*m),p:Math.round(nu.p*m),f:Math.round(nu.f*m),c:Math.round(nu.c*m)};const kk=bcKey(p),hk=kk&&S.pantry[kk]?kk:S.pantry['b'+SC.code]?'b'+SC.code:null;let off='';
       if(hk&&$('#scoff')&&$('#scoff').checked){const hp=S.pantry[hk];if(typeof hp.g==='number'){const d=Math.min(Math.round(g),hp.g);if(d>0){e.it=[S.cat[hk]?[hk,d]:[hk,d,hp.name||name]];e.back=e.it.slice();pantryAdd(hk,-d)}off=` · дома осталось ${fmtQ(hk,Math.max(0,hp.g-d))}`}}
       S.log[S.me]=(S.log[S.me]||[]).concat(e);save('log/'+today(),S.log);bumpEat(S.me,null);toast(`+${e.k} ккал · Б ${e.p} Ж ${e.f} У ${e.c}${off}`)}
-    else{const k=bcKey(p);const ex={lbl:scLbl(p)};if(nu.kc>0)ex.nut=nu;if(liq&&!k)ex.u='ml';if(k)pantryAdd(k,g,null,ex);else pantryAdd('b'+SC.code,g,name,ex);S.hstats.buys=(S.hstats.buys||0)+1;save('home/stats',S.hstats);toast('В холодильнике: '+(k?S.cat[k].ru:name))}
+    else{const k=bcKey(p);const ex={lbl:scLbl(p)};if(nu.kc>0)ex.nut=nu;if(liq&&!k)ex.u='ml';const IL=scInList(p,k);if(k)pantryAdd(k,g,null,ex);else pantryAdd('b'+SC.code,g,name,ex);S.hstats.buys=(S.hstats.buys||0)+1;
+      const pr=parseFloat(String(($('#scpr')||{}).value||'').replace(',','.'));const st=($('#scst')||{}).value||'aldi';const sale=!!($('#scsale')&&$('#scsale').checked);ls.set('lastSt',st);let saved=0;
+      if(pr>0){const{same}=scDeals(p,k);const d=same.find(x=>x.st===st);if(sale){if(d&&d.old&&d.old>pr)saved=d.old-pr;else if(k&&S.cat[k].pk)saved=Math.max(0,S.cat[k].pk*(FACT[st]||1)*g/1000-pr)}if(sale)S.hstats.sale=(S.hstats.sale||0)+1;
+        S.budget.entries.push({id:uid(),d:today(),st,amt:Math.round(pr*100)/100,saved:Math.round(saved*100)/100,n:scLbl(p).slice(0,60),sale,cg:spCat(k,scLbl(p),p.categories_tags)});save('home/budget',S.budget)}
+      save('home/stats',S.hstats);
+      if(IL.m){IL.m.done=true;save('shop/'+IL.m.id,{name:IL.m.name,key:IL.m.key||null,done:true,at:IL.m.at||Date.now(),...(IL.m.auto?{auto:IL.m.auto}:{})})}
+      if(IL.L&&S.plan){const wk=S.plan.start;if(S.checks.wk!==wk)S.checks={wk,k:{}};S.checks.k=S.checks.k||{};S.checks.k[k]=1;S.checks.add={...(S.checks.add||{}),[k]:g};if(pr>0)S.checks.rec={...(S.checks.rec||{}),[k]:1};save('home/checks',S.checks)}
+      const msg='🧊 '+(k?S.cat[k].ru:name)+(pr>0?' · '+eur(pr):'')+(saved>0.01?` · −${eur(saved)}`:'')+(IL.L||IL.m?' · вычеркнул из списка':'');
+      if(SC.buy){SC.cart=(SC.cart||[]).concat({n:scLbl(p).slice(0,40),amt:pr>0?pr:0,saved});SC.code='';SC.prod=null;SC.err='';baseRender();drawSheet();toast(msg);return}
+      toast(msg)}
     closeSheet();render();return}
   if(f.id==='mrf'){const n=$('#mrn').value.trim();const items=mrCollect();const st=$('#mrst').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.slice(0,400)).slice(0,20);
     if(!n)return toast('Введите название');if(items.length<1)return toast('Добавьте хотя бы один продукт из списка');if(!st.length)return toast('Напишите, как готовить');
@@ -1314,7 +1394,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.id==='buyf'){const name=$('#bfk').value.trim();const q=parseFloat(String($('#bfq').value).replace(',','.'));if(!name||!(q>0))return toast('Укажите продукт и количество');
     const k=findKey(name);const u=$('#bfu').value;const g=k?toGrams(k,q,u):q*(UNITS[u][1]||100);const st=$('#bfs').value;const pr=parseFloat(String($('#bfp').value).replace(',','.'));const sale=$('#bfsale').checked;
     if(k)pantryAdd(k,g);else{const id='x'+uid();pantryAdd(id,g,name)}
-    if(pr>0){let saved=0;if(sale&&k&&S.cat[k].pk){saved=Math.max(0,S.cat[k].pk*FACT[st in FACT?st:'aldi']*g/1000-pr)}S.budget.entries.push({id:uid(),d:today(),st:st in STORES?st:'aldi',amt:pr,saved:Math.round(saved*100)/100,n:name,sale});save('home/budget',S.budget)}
+    if(pr>0){let saved=0;if(sale&&k&&S.cat[k].pk){saved=Math.max(0,S.cat[k].pk*FACT[st in FACT?st:'aldi']*g/1000-pr)}S.budget.entries.push({id:uid(),d:today(),st:st in STORES?st:'aldi',amt:pr,saved:Math.round(saved*100)/100,n:name,sale,cg:spCat(k,name)});save('home/budget',S.budget)}
     S.hstats.buys=(S.hstats.buys||0)+1;if(sale)S.hstats.sale=(S.hstats.sale||0)+1;save('home/stats',S.hstats);
     toast(`В холодильнике: ${k?S.cat[k].ru:name} ${k?fmtQ(k,pg(k)):''}`);closeSheet();render();return}
   if(f.id==='fpf'){const q=$('#fpi').value.trim().slice(0,40);if(!q)return;if(favList().some(x=>normQ(x.q)===normQ(q)))return toast('Уже в избранном');const x={q};const k=findKey(q);if(k)x.k=k;S.prefs.fp=favList().concat(x);save('home/prefs',S.prefs);
@@ -1353,6 +1433,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='mbud'){const v=parseFloat(String(t.value).replace(',','.'));S.settings.mbudget=v>0?Math.round(v):0;save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render();toast(v>0?`Меню подогнано под ${Math.round(v)} € в неделю`:'Без лимита бюджета');return}
   if(t.id==='focus'){S.settings.focus=t.value;save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render();toast(t.value?'Меню пересобрано с упором на папку':'Меню пересобрано')}
   if(t.id==='onlyrec'){S.df.onlyRec=t.checked;render()}
+  if(t.dataset.eq){const no=new Set(S.settings.noEq||[]);t.checked?no.delete(t.dataset.eq):no.add(t.dataset.eq);S.settings.noEq=[...no];save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render();toast(t.checked?'Рецепты вернулись':'Меню пересобрано без этого');return}
   if(t.dataset.set){S.settings[t.dataset.set]=t.checked;save('home/settings',S.settings);render()}
   if(t.dataset.store){S.settings.stores[t.dataset.store]=t.checked;save('home/settings',S.settings);render()}
   if(t.id==='bud'){S.settings.budget=+t.value||null;save('home/settings',S.settings);render()}
