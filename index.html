@@ -549,10 +549,15 @@ function trackerMini(){const p=meP();const t=personTargets(p);const e=eaten(p.id
   return`<div class="card"><div class="row"><h2 class="sp">💪 ${esc(p.name)} сегодня</h2><button class="btn sm" data-open="sport">Трекер</button></div>${t?bars(e,t):`<p class="note">Укажите рост, вес, возраст и цель — посчитаю норму калорий и белка.</p><button class="btn sm" data-open="settings">Заполнить</button>`}</div>`}
 function bars(e,t){const pk=Math.min(100,e.k/t.k*100),pp=Math.min(100,e.p/t.p*100);return`<div class="row" style="justify-content:space-between;font-size:14px"><span>Калории</span><b>${e.k} / ${t.k}</b></div><div class="bar"><i style="width:${pk}%;${e.k>t.k?'background:var(--tasty)':''}"></i></div>
   <div class="row" style="justify-content:space-between;font-size:14px;margin-top:10px"><span>Белок</span><b>${e.p} / ${t.p} г</b></div><div class="bar"><i style="width:${pp}%"></i></div>`}
+const normQ=x=>String(x||'').toLowerCase().replace(/ё/g,'е');
+function eatSearch(q){const w=normQ(q).split(/\s+/).filter(Boolean).map(x=>x.length>4?x.slice(0,x.length-2):x);if(!w.length)return eatFreq();return S.mine.concat(S.rec).filter(r=>{const n=normQ(r.n);return w.every(x=>n.includes(x))}).slice(0,12)}
+function eatFreq(){const ps=(S.pstats[S.me]||{}).eat||{};return Object.entries(ps).sort((a,b)=>b[1]-a[1]).map(([id])=>R(id)).filter(Boolean).slice(0,5)}
+function eatRows(list){if(!list.length)return'<p class="note">Ничего не нашёл — впишите вручную ниже.</p>';return list.map(r=>`<div class="li">${emBox(r,40)}<div class="t"><b>${esc(r.n)}</b><small>${r.k} ккал · ${r.p} г белка за порцию</small></div><div class="row" style="gap:4px;flex:none">${[['0.5','½'],['1','1'],['1.5','1½']].map(([m,l])=>`<button class="btn sm ${m==='1'?'pri':''}" style="padding:6px 9px" data-eat="${r.id}:${m}" aria-label="${l} порции">${l}</button>`).join('')}</div></div>`).join('')}
 function sportView(){const p=meP();const t=personTargets(p);const e=eaten(p.id);const day=todayDay();
   let h=`<div class="chips">${S.settings.people.map(x=>`<button class="chip ${x.id===S.me?'on':''}" data-me="${x.id}">${esc(x.name)}</button>`).join('')}</div>`;
   h+=`<div class="card">${t?bars(e,t):'<p class="note">Норма не посчитана: заполните данные в настройках.</p>'}</div>`;
   if(day){h+=`<div class="card"><h2>Отметить из меню — в один тап</h2><div class="list">${['b','l','d','s'].filter(m=>day[m]).map(m=>{const r=R(day[m].r);return r?`<div class="li">${emBox(r,40)}<div class="t"><b>${esc(r.n)}</b><small>${MEALS[m]} · ${r.k} ккал · ${r.p} г белка</small></div><button class="btn sm pri" data-eat="${r.id}">Съел</button></div>`:''}).join('')}</div></div>`}
+  h+=`<div class="card"><h2>Съел что-то другое?</h2><input type="search" id="eq" placeholder="Найти блюдо: пюре сосиски, пельмени…" autocomplete="off" aria-label="Найти блюдо"><div id="eqres" class="list" style="margin-top:8px">${eatRows(eatFreq())}</div></div>`;
   h+=`<div class="card"><h2>Съедено сегодня</h2>${e.a.length?`<div class="list">${e.a.map((x,i)=>`<div class="li"><div class="t"><b>${esc(x.n)}</b><small>${+x.k||0} ккал · ${+x.p||0} г белка</small></div><button class="ib" style="box-shadow:none" data-uneat="${i}" aria-label="Убрать">✕</button></div>`).join('')}</div>`:'<p class="note">Пока ничего.</p>'}
    <form id="eatf" class="g2" style="margin-top:10px"><input type="text" id="en" placeholder="Своё: банан" aria-label="Что съел"><div class="row"><input type="number" id="ek" placeholder="ккал" inputmode="numeric" aria-label="ккал"><input type="number" id="ep" placeholder="белок" inputmode="numeric" aria-label="белок"><button class="btn pri">＋</button></div></form></div>`;
   const ws=(S.weights[p.id]||[]);
@@ -784,7 +789,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.rate){const[id,v]=d.rate.split(':');S.prefs.rate[id]=+v;save('home/prefs',S.prefs);toast(+v>0?'Запомнил: будет чаще':'Запомнил: больше не предложу');if(+v<0)closeSheet();else drawSheet();render();return}
   if(d.rv){S.rv=Math.max(1,Math.min(12,(S.rv||S.settings.servings||2)+ +d.rv));drawSheet();return}
   if(d.put){const i=+$('#pd').value,m=$('#pm').value;setSlot(i,m,d.put);toast('Поставлено в меню');closeSheet();return}
-  if(d.eat){const r=R(d.eat);if(!r)return;const me=S.me;S.log[me]=(S.log[me]||[]).concat({n:r.n,k:r.k,p:r.p,rid:r.id});save('log/'+today(),S.log);bumpEat(me,r);toast(`+${r.k} ккал, +${r.p} г белка`);if(sheetKind)drawSheet();render();return}
+  if(d.eat){const[rid,mm]=d.eat.split(':');const r=R(rid);if(!r)return;const mu=+mm||1;const me=S.me;const k=Math.round(r.k*mu),pr=Math.round(r.p*mu);S.log[me]=(S.log[me]||[]).concat({n:r.n+(mu!==1?` (×${String(mu).replace('.',',')})`:''),k,p:pr,rid:r.id});save('log/'+today(),S.log);bumpEat(me,r);toast(`+${k} ккал, +${pr} г белка`);if(sheetKind)drawSheet();render();return}
   if(d.uneat!==undefined){S.log[S.me].splice(+d.uneat,1);save('log/'+today(),S.log);drawSheet();render();return}
   if(d.me){S.me=d.me;ls.set('me',S.me);if(S.uid&&S.db){let ch=false;for(const p of S.settings.people){const want=p.id===d.me;if(want&&p.uid!==S.uid){p.uid=S.uid;ch=true}else if(!want&&p.uid===S.uid){delete p.uid;ch=true}}if(ch){save('home/settings',S.settings);toast('Запомнил: на всех ваших устройствах это вы')}}if(sheetKind)drawSheet();render();return}
   if(d.serv){S.settings.servings=Math.max(1,Math.min(8,S.settings.servings+ +d.serv));save('home/settings',S.settings);drawSheet();render();return}
@@ -824,6 +829,7 @@ function cleanPeople(st){for(const p of st.people||[])for(const[f,[lo,hi]]of Obj
 let ppT=0;function savePeople(){clearTimeout(ppT);ppT=setTimeout(()=>{save('home/settings',S.settings);baseRender()},500)}
 let qT=0;document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset&&t.dataset.pp){ppSet(t);savePeople();return}
+  if(t.id==='eq'){const x=$('#eqres');if(x)x.innerHTML=eatRows(eatSearch(t.value));return}
   if(t.id==='rq'){S.rf.q=t.value;clearTimeout(qT);qT=setTimeout(()=>{render();const x=$('#rq');x.focus();x.setSelectionRange(x.value.length,x.value.length)},250)}
   if(t.id==='dq'){S.df.q=t.value;clearTimeout(qT);qT=setTimeout(()=>{render();const x=$('#dq');x.focus();x.setSelectionRange(x.value.length,x.value.length)},300)}
 });
