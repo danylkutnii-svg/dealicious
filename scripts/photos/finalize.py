@@ -25,8 +25,9 @@ for key, idx in picks.items():
     for n, i in enumerate(idx):
         c = cand[key][i]; base = f'img/dish/{key}_{n}'
         if not os.path.exists(f'{ROOT}/{base}.webp'):
+            big = f'{D}/big/{key}_{i}.jpg'
             url = re.sub(r'/\d+px-', '/960px-', c['thumb'])
-            b = get(url, binary=True)
+            b = open(big, 'rb').read() if os.path.exists(big) else get(url, binary=True)
             if not b: print('FAIL', key, n); continue
             im = Image.open(io.BytesIO(b)).convert('RGB')
             w, h = im.size; t = 4 / 3  # кадрируем к 4:3 по центру
@@ -38,9 +39,19 @@ for key, idx in picks.items():
         credits[base] = dict(a=c['artist'] or 'автор не указан', l=c['lic'], u=c['page'])
         print(key, n)
 json.dump(credits, open(ROOT + '/data/photos.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+# если для вида блюда нет хорошего фото — берём похожее
+FALLBACK = dict(chickensalad='salad', tunasalad='salad', creamsoup='pumpkinsoup', pelmenisoup='pelmeni', eggs='friedeggs', scrambled='friedeggs',
+                omelette='frittata', noodles='lagman', pestopasta='carbonara', creamypasta='carbonara', gnocchi='carbonara', porkbelly='pork', steak='wellington',
+                fishcakes='kotlety', cordonbleu='schnitzel', shawarma='gyros', eggplant='moussaka', stuffedpeppers='golubtsy', energyballs='fruit',
+                chiapudding='yogurtbowl', granola='yogurtbowl', yogurtbowl='fruit', pancakes='oladyi', tiramisu='pannacotta', plov='friedrice',
+                padthai='lagman', beans='chili', cauliflower='vegetables', rice='friedrice', friedpotatoes='wedges', gratin='mashed', camembert='halloumi', pasta='bolognese', tabaka='roastchicken', cabbage='golubtsy', zapekanka='cheesecake', carrotcake='bananabread', tzatziki='greeksalad', hummus='falafel')
 recs = json.load(open(ROOT + '/data/recipes.json')); rp = {}
 for r in recs:
-    k = key_for(r['n']); vs = [b for b in credits if b.rsplit('_', 1)[0] == f'img/dish/{k}']
+    k = key_for(r['n'])
+    for _ in range(3):
+        if any(b.rsplit('_', 1)[0] == f'img/dish/{k}' for b in credits): break
+        k = FALLBACK.get(k, k)
+    vs = [b for b in credits if b.rsplit('_', 1)[0] == f'img/dish/{k}']
     if vs: rp[r['id']] = sorted(vs)[zlib.crc32(r['id'].encode()) % len(vs)]
 json.dump(rp, open(ROOT + '/data/recipe_photos.json', 'w'), ensure_ascii=False, indent=0)
 print('photos', len(credits), 'recipes with photo', len(rp), 'of', len(recs))

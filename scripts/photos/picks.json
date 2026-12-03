@@ -1,0 +1,494 @@
+{
+"borscht": [
+0
+],
+"fishsoup": [
+1
+],
+"gazpacho": [
+0
+],
+"kharcho": [
+3
+],
+"lagman": [
+3
+],
+"lentilsoup": [
+3
+],
+"minestrone": [
+0
+],
+"okroshka": [
+0
+],
+"peasoup": [
+3
+],
+"pumpkinsoup": [
+1
+],
+"ramen": [
+0
+],
+"shchi": [
+1
+],
+"solyanka": [
+2
+],
+"tomatosoup": [
+2
+],
+"tomyum": [
+0
+],
+"creamsoup": null,
+"pelmenisoup": null,
+"noodlesoup": [
+2,
+1
+],
+"meatballsoup": [
+2
+],
+"vegsoup": [
+0
+],
+"moulesfrites": [
+1
+],
+"mussels": [
+1
+],
+"shuba": [
+3,
+2
+],
+"olivier": [
+3
+],
+"vinegret": [
+1,
+0
+],
+"mimosa": [
+1
+],
+"caesar": [
+2,
+3
+],
+"greeksalad": [
+3
+],
+"caprese": [
+0,
+2
+],
+"nicoise": [
+0,
+3
+],
+"tabbouleh": [
+0
+],
+"koreancarrot": [
+3
+],
+"crabsalad": [
+0
+],
+"herring": [
+0
+],
+"coleslaw": [
+2
+],
+"beetsalad": [
+2
+],
+"chickensalad": null,
+"tunasalad": null,
+"shrimpsalad": [
+0
+],
+"beansalad": [
+2,
+1
+],
+"warmbeefsalad": [
+2
+],
+"salad": [
+0
+],
+"syrniki": [
+0
+],
+"vareniki": [
+1
+],
+"pelmeni": [
+0,
+2
+],
+"draniki": [
+0,
+2
+],
+"shakshuka": [
+0,
+2
+],
+"eggsbenedict": [
+0
+],
+"frittata": [
+0
+],
+"spanishomelette": [
+0,
+2
+],
+"friedeggs": [
+0
+],
+"smoothie": [
+0
+],
+"frenchtoast": [
+0
+],
+"croque": [
+0
+],
+"bruschetta": [
+0
+],
+"blini": [
+0
+],
+"oladyi": [
+0
+],
+"quesadilla": [
+0
+],
+"burrito": [
+0
+],
+"tacos": [
+0
+],
+"fajitas": [
+0
+],
+"guacamole": [
+0
+],
+"avocadotoast": [
+0
+],
+"nachos": [
+0
+],
+"cheesecake": [
+0
+],
+"pannacotta": [
+0
+],
+"brownie": [
+0
+],
+"charlotte": [
+0
+],
+"crumble": [
+0
+],
+"muffins": [
+0
+],
+"bananabread": [
+0
+],
+"icecream": [
+0
+],
+"chocsalami": [
+0
+],
+"bakedapples": [
+0
+],
+"pudding": [
+0
+],
+"fruit": [
+0
+],
+"paella": [
+0
+],
+"risotto": [
+0
+],
+"bibimbap": [
+0
+],
+"deviledeggs": [
+0
+],
+"friedrice": [
+0
+],
+"poke": [
+0
+],
+"tikkamasala": [
+0
+],
+"chickpeacurry": [
+0
+],
+"curry": [
+0
+],
+"lasagna": [
+0
+],
+"carbonara": [
+0
+],
+"bolognese": [
+0
+],
+"macncheese": [
+0
+],
+"shrimppasta": [
+0
+],
+"khachapuri": [
+0
+],
+"tortellini": [
+0
+],
+"burger": [
+0
+],
+"hotdog": [
+0
+],
+"gyros": [
+0
+],
+"kebab": [
+0
+],
+"falafel": [
+0
+],
+"chickenkiev": [
+0
+],
+"schnitzel": [
+0
+],
+"golubtsy": [
+0
+],
+"moussaka": [
+0
+],
+"ratatouille": [
+0
+],
+"meatballs": [
+0
+],
+"kotlety": [
+0
+],
+"stroganoff": [
+0
+],
+"chili": [
+0
+],
+"satsivi": [
+0
+],
+"wellington": [
+0
+],
+"duck": [
+0
+],
+"lamb": [
+0
+],
+"goulash": [
+0
+],
+"stuffedzucchini": [
+0
+],
+"bourguignon": [
+0
+],
+"chakhokhbili": [
+0
+],
+"fishfingers": [
+0
+],
+"shrimp": [
+0
+],
+"nuggets": [
+0
+],
+"chickenthighs": [
+0
+],
+"liver": [
+0
+],
+"chickencream": [
+0
+],
+"chickenrice": [
+0
+],
+"roastchicken": [
+0
+],
+"chicken": [
+0
+],
+"sausages": [
+0
+],
+"tofu": [
+0
+],
+"halloumi": [
+0
+],
+"quiche": [
+0
+],
+"mashed": [
+0
+],
+"wedges": [
+0
+],
+"omelette": [
+1
+],
+"scrambled": [
+1
+],
+"eggs": [
+1
+],
+"sandwich": [
+1
+],
+"hummus": [
+1
+],
+"tzatziki": [
+1
+],
+"carrotcake": [
+1
+],
+"teriyaki": [
+1
+],
+"porridge": [
+0
+],
+"pizza": [
+0
+],
+"stuffedpeppers": [
+0
+],
+"pork": [
+0
+],
+"chiapudding": null,
+"granola": null,
+"pancakes": null,
+"tiramisu": null,
+"energyballs": null,
+"zapekanka": null,
+"plov": null,
+"padthai": null,
+"noodles": null,
+"gnocchi": null,
+"pestopasta": null,
+"creamypasta": null,
+"pasta": null,
+"shawarma": null,
+"cordonbleu": null,
+"fishcakes": null,
+"eggplant": null,
+"steak": null,
+"porkbelly": null,
+"tabaka": null,
+"cabbage": null,
+"yogurtbowl": null,
+"buckwheat": [
+0
+],
+"quinoa": [
+0
+],
+"couscous": [
+0
+],
+"stew": [
+0
+],
+"sweetpotato": [
+0
+],
+"pumpkin": [
+0
+],
+"vegetables": [
+0
+],
+"bowl": [
+0
+],
+"beefstirfry": [
+0
+],
+"beans": null,
+"cauliflower": null,
+"rice": null,
+"snackplate": null,
+"camembert": null,
+"pastry": null,
+"cheesesnack": null,
+"gratin": null,
+"friedpotatoes": null,
+"salmon": [
+1,
+2
+],
+"fish": [
+1,
+2
+]
+}
