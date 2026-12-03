@@ -136,7 +136,8 @@ ol.steps{padding-left:22px;margin:8px 0}ol.steps li{margin-bottom:8px}
 .note{font-size:13px;color:var(--mute)}
 .banner{background:var(--tasty2);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:12px}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:600;z-index:60;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.on{opacity:1;transform:translate(-50%,0)}.toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px}.toast button{color:#4ade80;font-weight:800;padding:4px 2px}
+.li.pr{transition:transform .2s,background .2s}.li.pr.sw{background:linear-gradient(90deg,transparent 40%,rgba(239,68,68,.22))}
 .fig{position:relative;height:180px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .cmp{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .cmp span{font-size:13px;background:var(--card2);border-radius:9px;padding:3px 8px;white-space:nowrap}
@@ -328,7 +329,8 @@ const SHORT={aldi:'ALDI',lidl:'LIDL',kaufland:'KAUF',rewe:'REWE',penny:'PENNY',n
 const FACT={aldi:1,lidl:1,penny:1,netto:1,kaufland:1.03,rewe:1.15,edeka:1.15};
 const MEALS={b:'Завтрак',l:'Обед',d:'Ужин',s:'Перекус'};
 const stb=s=>`<span class="st st-${s}">${SHORT[s]||esc(s)}</span>`;
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.remove('act');t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
+let undoFn=null;const toastUndo=(m,fn)=>{const t=$('#toast');undoFn=fn;t.innerHTML=`<span>${esc(m)}</span><button data-undo>Вернуть</button>`;t.classList.add('on','act');clearTimeout(t._t);t._t=setTimeout(()=>{t.classList.remove('on','act');undoFn=null},5000)};
 const uid=()=>Math.random().toString(36).slice(2,10);
 
 // ---------- state
@@ -633,6 +635,8 @@ const daysLeft=x=>x&&x.exp?Math.round((parseD(x.exp)-parseD(today()))/864e5):nul
 const pFill=k=>{const x=S.pantry[k];if(!x||typeof x.g!=='number')return 1;const m=x.max||x.g;return m?Math.min(1,x.g/m):1};
 function isLow(k){const x=S.pantry[k];if(!x||typeof x.g!=='number')return false;const c=S.cat[k];const m=x.max||x.g;if(c&&c.pc&&x.g<c.pc*1.5&&m>c.pc*2)return true;return m>0&&x.g<=m*.25}
 const inShop=k=>S.shop.some(s=>s.key===k&&!s.done);
+function pantryDel(k){const was=S.pantry[k];if(!was)return;delete S.pantry[k];del('pantry/'+k);render();if(sheetKind)drawSheet();
+  toastUndo(`Удалено: ${S.cat[k]?S.cat[k].ru:(was.name||'продукт')}`,()=>{S.pantry[k]=was;save('pantry/'+k,was);render();if(sheetKind)drawSheet()})}
 function pantryAdd(k,g,name,ex){const cur=S.pantry[k];let v=cur&&typeof cur.g==='number'?cur.g:(cur?0:0);v=Math.max(0,v+g);
   if(v<=0&&cur&&typeof cur.g==='number'||v<=0&&!cur){if(cur){delete S.pantry[k];del('pantry/'+k)}return}
   const doc={at:Date.now(),g:Math.round(v)};if(name||cur&&cur.name)doc.name=name||cur.name;for(const f of['nut','u','lbl'])if(ex&&ex[f]!=null)doc[f]=ex[f];else if(cur&&cur[f]!=null)doc[f]=cur[f];
@@ -650,7 +654,7 @@ function expTxt(n){return n==null?'':n<0?'просрочено':n===0?'сего�
 function pRow(k,mode){const c=S.cat[k];const p=S.pantry[k];const n=daysLeft(p);const f=pFill(k);const low=isLow(k);
   const col=n!=null&&n<=1?'var(--warn)':n!=null&&n<=3||low?'var(--tasty)':'var(--pp)';
   const right=mode==='low'?(inShop(k)?'<span class="pill grey">в списке ✓</span>':`<button class="btn sm or" data-tolist="${esc(k)}">＋ в список</button>`):mode==='exp'?`<button class="btn sm" data-usek="${esc(k)}">Рецепты</button>`:`<span class="qty">${typeof p.g==='number'?fmtQ(k,p.g):'есть'}</span>`;
-  return`<div class="li pr"><button class="t" data-pitem="${esc(k)}" style="text-align:left"><b>${esc(c?c.ru:p.name)}${n!=null&&n<=3&&mode!=='exp'?` <span class="dot" style="background:${col}"></span>`:''}</b><small>${mode?`${typeof p.g==='number'?fmtQ(k,p.g):'есть'}${n!=null?' · '+expTxt(n):''}`:`${esc(c?c.de:'')}${n!=null?' · '+expTxt(n):''}`}</small>${typeof p.g==='number'?`<span class="fill"><i style="width:${Math.round(f*100)}%;background:${col}"></i></span>`:''}</button>${right}</div>`}
+  return`<div class="li pr" data-swdel="${esc(k)}"><button class="t" data-pitem="${esc(k)}" style="text-align:left"><b>${esc(c?c.ru:p.name)}${n!=null&&n<=3&&mode!=='exp'?` <span class="dot" style="background:${col}"></span>`:''}</b><small>${mode?`${typeof p.g==='number'?fmtQ(k,p.g):'есть'}${n!=null?' · '+expTxt(n):''}`:`${esc(c?c.de:'')}${n!=null?' · '+expTxt(n):''}`}</small>${typeof p.g==='number'?`<span class="fill"><i style="width:${Math.round(f*100)}%;background:${col}"></i></span>`:''}</button>${right}</div>`}
 function homeView(){const ks=Object.keys(S.pantry);
   let h=`<div class="qa">${[['buyform','🧾','Купил'],['scan','📷','Сканер'],['cookhome','🍳','Что готовить'],['need','📝','Нет дома']].map(([a,e,t])=>`<button data-act="${a}"><span>${e}</span>${t}</button>`).join('')}</div>`;
   if(!ks.length)return h+`<div class="empty"><div class="big">🧊</div>Холодильник пуст. Нажмите «Купил» или отмечайте покупки в списке — продукты появятся здесь с количеством и сроком.</div>`;
@@ -673,7 +677,7 @@ function pitemView(k){const c=S.cat[k],p=S.pantry[k];if(!p)return'<p class="empt
   return`<form id="pqf" data-k="${esc(k)}"><label class="fld"><span>Сколько осталось, ${UL(k)}${c&&c.pc?` (1 шт. ≈ ${c.pc} г)`:''}${isLiq(k)?' · можно «1,5 л»':''}</span><input type="text" inputmode="decimal" id="pqv" value="${g}" placeholder="например 500"></label>
   <div class="chips">${[-50,-100,-250,'+100','+250','+500'].map(v=>`<button type="button" class="chip" data-padj="${v}">${v} ${UL(k)}</button>`).join('')}</div>
   <label class="fld" style="margin-top:12px"><span>Годен до${p.exp?' · '+expTxt(daysLeft(p)):''}</span><input type="date" id="pexp" value="${esc(p.exp||'')}"></label>
-  <button class="btn pri full" style="margin-top:4px">Сохранить</button></form>${p.nut?`<p class="note">📷 ${esc(p.lbl||'со сканера')} · ${Math.round(p.nut.kc)} ккал · Б ${fmtN(p.nut.p)} Ж ${fmtN(p.nut.f)} У ${fmtN(p.nut.c)} на 100 ${UL(k)}</p>`:''}<div class="g2" style="margin-top:10px"><button class="btn" data-tolist="${esc(k)}">＋ Докупить</button><button class="btn" data-out="${esc(k)}">Закончилось</button></div><button class="btn full" data-usek="${esc(k)}" style="margin-top:10px">🍳 Рецепты с этим продуктом</button>`}
+  <button class="btn pri full" style="margin-top:4px">Сохранить</button></form>${p.nut?`<p class="note">📷 ${esc(p.lbl||'со сканера')} · ${Math.round(p.nut.kc)} ккал · Б ${fmtN(p.nut.p)} Ж ${fmtN(p.nut.f)} У ${fmtN(p.nut.c)} на 100 ${UL(k)}</p>`:''}<div class="g2" style="margin-top:10px"><button class="btn" data-tolist="${esc(k)}">＋ Докупить</button><button class="btn" data-out="${esc(k)}">Закончилось</button></div><button class="btn full" data-usek="${esc(k)}" style="margin-top:10px">🍳 Рецепты с этим продуктом</button><button class="btn full" data-pdel="${esc(k)}" style="margin-top:10px;color:#ef4444">🗑 Удалить — записал по ошибке</button><p class="note" style="text-align:center">В списке холодильника можно просто смахнуть продукт влево.</p>`}
 
 // tracker
 function personTargets(p){if(!p||!p.weight||!p.height||!p.age)return null;const bmr=10*p.weight+6.25*p.height-5*p.age+(p.sex==='f'?-161:5);const act={1:1.2,2:1.375,3:1.55,4:1.725}[p.act||2];
@@ -1232,6 +1236,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
     save('home/checks',S.checks);const it=buildListCache&&buildListCache.items.find(x=>x.key===d.chk);S.checks.add=S.checks.add||{};if(on){const bg=it?it.bg:0;S.checks.add[d.chk]=bg;pantryAdd(d.chk,bg)}else{pantryAdd(d.chk,-(S.checks.add[d.chk]||0));delete S.checks.add[d.chk]}save('home/checks',S.checks);render();return}
   if(d.mdone){const x=S.shop.find(s=>s.id===d.mdone);if(x){x.done=!x.done;save('shop/'+x.id,{name:x.name,key:x.key||null,done:x.done,at:x.at||Date.now()});if(x.done&&x.key&&!S.pantry[x.key])pantryAdd(x.key,S.cat[x.key]&&S.cat[x.key].pack||0);render()}return}
   if(d.mdel){S.shop=S.shop.filter(s=>s.id!==d.mdel);del('shop/'+d.mdel);render();return}
+  if(d.undo!==undefined){const f=undoFn;undoFn=null;$('#toast').classList.remove('on','act');if(f){f();toast('Вернул')}return}
+  if(d.pdel){closeSheet();pantryDel(d.pdel);return}
   if(d.out){const k=d.out;delete S.pantry[k];del('pantry/'+k);addShop(S.cat[k]?S.cat[k].ru:k,S.cat[k]?k:null);render();toast('Убрано из кладовки и добавлено в список');return}
   if(d.quick){addShop(S.cat[d.quick].ru,d.quick);toast('Добавлено: '+S.cat[d.quick].ru);return}
   if(d.act==='bought'){const L=buildList();const rec=S.checks.rec||{};const ck=L.items.filter(i=>isChecked(i.key)&&!rec[i.key]);if(!ck.length){toast(Object.keys(rec).length?'Уже записано — отметьте новые покупки':'Сначала отметьте купленное галочками');return}
@@ -1244,7 +1250,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.rv){S.rv=Math.max(1,Math.min(12,(S.rv||S.settings.servings||2)+ +d.rv));drawSheet();return}
   if(d.put){const i=+$('#pd').value,m=$('#pm').value;setSlot(i,m,d.put);toast('Поставлено в меню');closeSheet();return}
   if(d.eat){const[rid,mm]=d.eat.split(':');const r=R(rid);if(!r)return;const mu=+mm||1;const me=S.me;const k=Math.round(r.k*mu),pr=Math.round(r.p*mu);S.log[me]=(S.log[me]||[]).concat({n:r.n+(mu!==1?` (×${String(mu).replace('.',',')})`:''),k,p:pr,rid:r.id,...(mu!==1?{m:mu}:{})});save('log/'+today(),S.log);bumpEat(me,r);toast(`+${k} ккал, +${pr} г белка`);if(sheetKind)drawSheet();render();return}
-  if(d.uneat!==undefined){const ex=S.log[S.me][+d.uneat];if(ex&&ex.back){for(const[k,g,nm]of ex.back)pantryAdd(k,g,nm);toast('Вернул продукты в холодильник')}S.log[S.me].splice(+d.uneat,1);save('log/'+today(),S.log);drawSheet();render();return}
+  if(d.uneat!==undefined){const ex=S.log[S.me][+d.uneat];if(ex&&ex.back){for(const[k,g,nm]of ex.back)pantryAdd(k,g,nm);toast('Вернул продукты в холодильник')}const rm=S.log[S.me].splice(+d.uneat,1)[0];save('log/'+today(),S.log);drawSheet();render();if(rm&&!(ex&&ex.back))toastUndo('Запись удалена',()=>{S.log[S.me].push(rm);save('log/'+today(),S.log);if(sheetKind)drawSheet();render()});return}
   if(d.water){addWater(S.me,+d.water);if(sheetKind)drawSheet();render();return}
   if(d.sugg){const[k,g]=d.sugg.split(':');const it={k,q:+g,u:isLiq(k)?'ml':'g'};if(k==='egg'){it.u='pc';it.q=Math.round(+g/pcW('egg'))}openEatC({n:S.cat[k]?S.cat[k].ru:(S.pantry[k]||{}).name,items:[it]});return}
   if(d.me){S.me=d.me;ls.set('me',S.me);if(S.uid&&S.db){let ch=false;for(const p of S.settings.people){const want=p.id===d.me;if(want&&p.uid!==S.uid){p.uid=S.uid;ch=true}else if(!want&&p.uid===S.uid){delete p.uid;ch=true}}if(ch){save('home/settings',S.settings);toast('Запомнил: на всех ваших устройствах это вы')}}if(sheetKind)drawSheet();render();return}
@@ -1325,6 +1331,12 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='bud'){S.settings.budget=+t.value||null;save('home/settings',S.settings);render()}
   if(t.dataset.pp){ppSet(t);savePeople()}
 });
+// смахнуть продукт холодильника влево — удалить (с «Вернуть»)
+let px=0,py=0,pel=null;
+document.addEventListener('touchstart',e=>{pel=e.target.closest('[data-swdel]');if(pel){px=e.touches[0].clientX;py=e.touches[0].clientY}},{passive:true});
+document.addEventListener('touchmove',e=>{if(!pel)return;const dx=e.touches[0].clientX-px,dy=e.touches[0].clientY-py;if(Math.abs(dx)>Math.abs(dy)&&dx<0){pel.style.transform=`translateX(${Math.max(dx,-120)}px)`;pel.classList.toggle('sw',dx<-60)}},{passive:true});
+document.addEventListener('touchend',e=>{if(!pel)return;const dx=e.changedTouches[0].clientX-px;const el=pel;pel=null;el.classList.remove('sw');
+  if(dx<-90){el.style.transform='translateX(-110%)';el.style.opacity='0';setTimeout(()=>pantryDel(el.dataset.swdel),180)}else el.style.transform=''});
 // swipe left on a menu slot = quick replace
 let sx=0,sy=0,sel=null;
 document.addEventListener('touchstart',e=>{sel=e.target.closest('[data-swipe]');if(sel){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
