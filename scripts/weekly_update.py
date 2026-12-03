@@ -128,6 +128,32 @@ for r in rows:
 # map to catalog keys: (include regex, exclude regex)
 EXC_PREP = r'salat-menü|panini|pasta mit|tortelloni|spaghetteria|likör|aspik|salami|flammkuchen|puffer|marzipan|cheestring|käsestangen|plunder|fächer|riegel|chips|eis|schokolade|kekse|drink|getränk|saft|bonbon|praline|torte|kuchen|sauce|soße|dressing|aufstrich|wurst|nuggets|fertig|snack|creme|keks|gebäck|brötchen|müsli'
 MAP = [
+ ('pelmeni', r'pelmeni|maultaschen-?pelmeni|wareniki', ''),
+ ('tortell', r'tortelloni|tortellini|ravioli|cappelletti', r'sauce|soße|salat|maggi|dose|konserve'),
+ ('nuggets', r'nuggets|chicken.?(crispies|bites|wings.*paniert)', r'sauce|soße|dip|fisch|vegan|veggie'),
+ ('tkpizza', r'pizza', r'teig|tomaten|gewürz|käse$|thunfisch|baguette|snack|brötchen|schnecke|sauce|soße|mehl|stein|flammkuchen'),
+ ('fries', r'pommes|frites|wedges|kroketten', r'sauce|soße|salz|gewürz|chips'),
+ ('duck', r'entenbrust|entenkeule|\bente\b|barbarie', r'leber|pastete'),
+ ('lamb', r'lamm', r'salat|wurst|fell'),
+ ('steak', r'rumpsteak|hüftsteak|rindersteak|ribeye|rib-eye|entrecote|filetsteak|flanksteak', r'gewürz|sauce'),
+ ('porkbelly', r'schweinebauch|bauchscheiben|pork belly', r'speck|bacon'),
+ ('liver', r'hähnchenleber|geflügelleber|putenleber', r'wurst|pastete'),
+ ('chorizo', r'chorizo', ''),
+ ('mussels', r'miesmuschel|muscheln', r'nudeln|pasta'),
+ ('herring', r'matjes|hering|bismarck', r'salat|creme|dip'),
+ ('tofu', r'\btofu', r'wurst|snack|drink'),
+ ('quinoa', r'quinoa', r'riegel|chips|salat|snack'),
+ ('mie', r'mie.?nudeln|mie-nudel|ramen|wok-?nudeln|udon', r'instant|suppe|snack|cup|becher'),
+ ('ricenood', r'reisnudel|glasnudel', r'suppe|snack|instant'),
+ ('semolina', r'grieß', r'pudding|brei|klößchen|nocken'),
+ ('mascarp', r'mascarpone', r'creme|dessert|tiramisu|torte'),
+ ('cheddar', r'cheddar', r'chips|sauce|soße|snack|burger|cracker'),
+ ('camembert', r'camembert|\bbrie\b', r'creme|back|panier'),
+ ('pumpkin', r'kürbis', r'kern|suppe|öl|brot|kuchen|dekor|zier|chips'),
+ ('eggplant', r'aubergine', r'creme|dip|aufstrich'),
+ ('greenbeans', r'grüne bohnen|brechbohnen|prinzessbohnen|buschbohnen|keniabohnen', ''),
+ ('mango', r'\bmango', r'saft|drink|chutney|smoothie|joghurt|eis|getrocknet|nektar|sorbet|lassi'),
+ ('pineapple', r'ananas', r'saft|drink|nektar|joghurt|eis|getrocknet'),
  ('chicken', r'hähnchen.?brust|hähnchenbrust', r'innenfilet|wurst|aufschnitt|salami|aspik|nuggets|bio'),
  ('chmini', r'innenfilet|ministeak', ''),
  ('chthigh', r'hähnchen.?schenkel|hähnchenunterschenkel|maispoularde', ''),
@@ -248,7 +274,7 @@ def match(r):
         if a.search(tt) or (a.search(t) and k in ('egg',)):
             if b and b.search(t): continue
             # prepared foods rarely map, except where the keyword is itself the item
-            if PREP.search(tt) and k not in ('gouda', 'sausage', 'cookcream', 'ham', 'bacon', 'tkspinach', 'pesto', 'creamch'): continue
+            if PREP.search(tt) and k not in ('gouda', 'sausage', 'cookcream', 'ham', 'bacon', 'tkspinach', 'pesto', 'creamch', 'tortell', 'nuggets', 'tkpizza', 'pelmeni', 'fries'): continue
             return k
     return None
 
