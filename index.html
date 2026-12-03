@@ -249,6 +249,39 @@ nav.tabs button.on{color:var(--pp)}nav.tabs button.on svg{transform:translateY(-
 .scframe{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border:3px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}.scframe:after{content:'';position:absolute;left:6%;right:6%;top:50%;height:2px;background:#ef4444;box-shadow:0 0 12px #ef4444;animation:scan 1.6s ease-in-out infinite}
 @keyframes scan{0%,100%{transform:translateY(-28px)}50%{transform:translateY(28px)}}
 .scp{display:flex;gap:14px;align-items:center;margin-bottom:6px}.scp img{width:84px;height:84px;object-fit:contain;border-radius:16px;background:#fff;flex:none}.scp b{display:block;font-size:18px}.scp small{color:var(--mute)}
+/* ===== v3 premium ===== */
+body:before{content:'';position:fixed;inset:0 0 auto 0;height:340px;z-index:-1;pointer-events:none;background:radial-gradient(60% 70% at 15% 0%,color-mix(in srgb,#22c55e 16%,transparent),transparent 70%),radial-gradient(50% 60% at 95% 5%,color-mix(in srgb,#ff7a1a 13%,transparent),transparent 70%)}
+.card{box-shadow:0 1px 2px rgba(0,0,0,.03),0 10px 30px -12px rgba(0,0,0,.08)}
+.row .btn,.row .ib{flex:none}.btn{border:1px solid transparent}.btn:not(.pri):not(.or){background:var(--card);border-color:var(--line)}.btn.big{min-height:56px;font-size:17px;border-radius:18px}
+.sheet .btn:not(.pri):not(.or){background:var(--card)}
+nav.tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:30px;padding:0 6px;box-shadow:0 12px 36px rgba(0,0,0,.14);max-width:560px;margin:0 auto}
+nav.tabs .in{padding:0}nav.tabs button{min-height:60px}
+nav.tabs button.on:before{content:'';position:absolute;inset:6px 4px;border-radius:22px;background:color-mix(in srgb,var(--pp) 11%,transparent);z-index:-1;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.toast{bottom:calc(100px + env(safe-area-inset-bottom));border-radius:99px;padding:11px 18px;background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(10px)}
+.trkc{background:linear-gradient(145deg,#0b1220,#1b2536 60%,#20314a);color:#fff;border:0;box-shadow:0 18px 40px -14px rgba(11,18,32,.55);position:relative;overflow:hidden}
+.trkc:after{content:'';position:absolute;right:-40px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.35),transparent 65%);pointer-events:none}
+.trkc .ring .bg{stroke:rgba(255,255,255,.1)}.trkc .ring small,.trkc .tx p{color:rgba(255,255,255,.6)}.trkc .btn.sm{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(6px)}
+.trkc .ring .fg{filter:drop-shadow(0 0 6px currentColor)}
+.phero{background-size:cover;background-position:center}
+.qa5{grid-template-columns:repeat(4,minmax(0,1fr))}.qa button span{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 20px -8px rgba(0,0,0,.12)}
+.fw{display:block;color:var(--ink)}.fw b{display:block;font-size:16px}.fw small{color:var(--mute);font-size:13px}.fwi{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#dbeafe,#e0f2fe);flex:none}
+@media(prefers-color-scheme:dark){.fwi{background:linear-gradient(135deg,#0c2a4a,#12324d)}}
+.chev{color:var(--mute);font-size:22px}.fwl{margin-top:12px;border-radius:14px;padding:10px 12px}.fwl span{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}.fwl p{margin:3px 0 0;font-size:14px;line-height:1.4}.fwl em{font-style:normal;color:var(--mute);font-size:12.5px}
+.fwl.r{background:color-mix(in srgb,var(--warn) 9%,transparent)}.fwl.r span{color:var(--warn)}.fwl.o{background:color-mix(in srgb,var(--tasty) 10%,transparent)}.fwl.o span{color:var(--tasty)}
+.shead{display:flex;align-items:center;gap:8px;margin:20px 2px 10px}.shead h2{flex:1;margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em}.shead span{font-weight:700;color:var(--mute)}.lnk{color:var(--pp);font-weight:700;font-size:15px}
+.hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 14px;padding:2px 16px 8px;scrollbar-width:none}.hscroll::-webkit-scrollbar{display:none}
+.mini{flex:0 0 150px;scroll-snap-align:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;padding-bottom:10px}.mini .mp{height:90px;display:grid;place-items:center;font-size:44px}.mini b{display:block;font-size:14px;line-height:1.25;padding:8px 10px 2px}.mini small{display:block;font-size:12px;color:var(--mute);padding:0 10px}
+.dc{flex:0 0 172px;scroll-snap-align:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;position:relative;display:flex;flex-direction:column;gap:4px}
+.dc .off{position:absolute;right:10px;top:10px;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,#ef4444,#f97316);padding:3px 8px;border-radius:99px;box-shadow:0 4px 12px rgba(239,68,68,.35)}
+.dc b{font-size:15px;margin-top:8px;line-height:1.2}.dc small{color:var(--mute);font-size:12px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.dc .pr{font-weight:800;font-size:18px;margin-top:auto}.dc .pr s{font-size:12px;color:var(--mute);font-weight:500}
+.stat.sv{position:relative;border:1px solid var(--line);background:var(--card)}.stat.sv i{position:absolute;right:10px;top:8px;font-style:normal;font-size:20px;opacity:.9}
+.acts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.acts4 button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700;transition:transform .12s}
+.acts4 button span{font-size:22px;line-height:1.1}.acts4 button.on{background:var(--pp2);border-color:var(--pp);color:var(--pp)}.acts4 button:active{transform:scale(.95)}
+.rc .pic{height:112px;font-size:56px}.rc .pic.grad{text-shadow:0 8px 18px rgba(0,0,0,.25)}.rc .pic:after,.em.grad:after,.mini .mp.grad:after{content:'';position:absolute;inset:0;background:radial-gradient(90% 70% at 20% 0%,rgba(255,255,255,.38),transparent 60%);pointer-events:none}
+.em.grad,.mini .mp{position:relative}.rhead{height:190px;font-size:96px;border-radius:26px;position:relative;overflow:hidden}.rhead.grad:after{content:'';position:absolute;inset:0;background:radial-gradient(80% 70% at 15% 0%,rgba(255,255,255,.4),transparent 60%)}
+.sheet{background:var(--bg)}.shade{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.stat{border-radius:18px}.stat b{letter-spacing:-.02em}
+.rc,.mini{padding:0}.mini{padding-bottom:10px}.li{transition:background .15s}button.li:active{background:var(--card2)}
 #gate{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:max(40px,env(safe-area-inset-top)) 18px 40px}
 #gate .gbox{width:100%;max-width:420px}
 </style>
@@ -431,19 +464,29 @@ VIEWS.today=()=>{const d=new Date();const day=todayDay();const L=buildList();con
   let h=`<div class="hi"><button class="av" data-open="profile" aria-label="Профиль">${esc((p.name||'?')[0].toUpperCase())}${A.level?`<i>${A.level}</i>`:''}</button><div class="sp"><div class="sub">${esc(hello().split(',')[0])} · ${DOWL[d.getDay()].toLowerCase()}, ${d.getDate()} ${MON[d.getMonth()]}</div><h1>${(()=>{const nm=p&&p.name&&!['Я','Второй'].includes(p.name)?p.name:'';return nm?'Привет, '+esc(nm):'Привет'})()} 👋</h1></div>${gear}</div>${S.dbNote?`<div class="banner">${esc(S.dbNote)}</div>`:''}`;
   h+=trackerTop();
   const m=day&&nowMeal(day);const mainSl=m&&day[m];const r=mainSl&&R(mainSl.r);
-  if(r){h+=`<div class="hero grad" style="--h:${r.h}" data-rec="${r.id}"><div class="emo">${esc(r.e)}</div>
+  if(r){h+=`<div class="hero ${r.img?'phero':'grad'}" style="--h:${r.h};${r.img?`background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.65)),url('${r.img}')`:''}" data-rec="${r.id}">${r.img?'':`<div class="emo">${esc(r.e)}</div>`}
     <span class="pill" style="align-self:flex-start">Сейчас · ${MEALS[m]} · ${r.s==='pp'?'🥗 ПП':'🍔 Вкусно'}${mainSl.left?' · остатки':''}</span>
     <h2>${esc(r.n)}</h2><div class="meta"><span class="pill">⏱ ${r.t} мин</span><span class="pill">🔥 ${r.k} ккал</span><span class="pill">💪 ${r.p} г</span></div>
     <div class="acts"><button class="w" data-eat="${r.id}">✓ Съел</button>${mainSl.left?'':`<button data-cookm="${r.id}">▶️ Готовить</button>`}</div></div>`;
     const other=['b','l','d','s'].filter(x=>day[x]&&x!==m);
     if(other.length)h+=`<div class="card"><h2>Ещё сегодня</h2><div class="list">${other.map(x=>{const y=R(day[x].r);return y?`<button class="li" data-rec="${y.id}" style="text-align:left">${emBox(y,46)}<div class="t"><b>${esc(y.n)}</b><small>${MEALS[x]}${day[x].left?' · остатки вчерашнего ужина':''} · ${y.k} ккал</small></div><span style="color:var(--mute)">›</span></button>`:''}).join('')}</div></div>`}
   else h+=`<div class="card empty"><div class="big">🗓️</div><p>На сегодня меню ещё нет.</p><button class="btn pri" data-act="gen">Составить меню на неделю</button></div>`;
+  h+=`<div class="qa qa5">${[['scan','📷','Сканер'],['buyform','🧾','Купил'],['fridge','🧊','Холодильник'],['stats','📊','Статистика']].map(([a,e,t])=>`<button data-act="${a}"><span>${e}</span>${t}</button>`).join('')}</div>`;
+  h+=fridgeWidget();
+  const LT=((S.later&&S.later.list)||[]).map(x=>R(x.r)).filter(Boolean);
+  if(LT.length)h+=`<div class="shead"><h2>📌 Запланировано</h2><span>${LT.length}</span></div><div class="hscroll">${LT.map(r=>{const ms=missing(r);return`<button class="mini" data-rec="${r.id}"><div class="mp ${r.img?'ph':'grad'}" style="--h:${r.h};${r.img?`background-image:url('${r.img}')`:''}">${r.img?'':esc(r.e)}</div><b>${esc(r.n)}</b><small>${ms.length?`<span style="color:var(--tasty)">не хватает ${ms.length}</span>`:'<span style="color:var(--pp)">всё есть ✓</span>'} · ${r.t} мин</small></button>`}).join('')}</div>`;
   const sv=monthSaved();
-  h+=`<div class="stats" style="margin-bottom:14px"><div class="stat"><span>Экономия недели</span><b style="color:var(--pp)">${eur(L.save)}</b><span>по списку покупок</span></div>
-    <div class="stat"><span>За месяц</span><b style="color:var(--pp)">${eur(sv)}</b><span>${S.budget.entries.length?'сэкономлено':'запишите покупки'}</span></div></div>`;
-  h+=`<div class="g2" style="margin-bottom:14px"><button class="btn" data-act="need">＋ Нет дома</button><button class="btn" data-act="buyform">🧾 Купил</button></div>`;
-  h+=`<div class="card"><div class="row"><h2 class="sp">🔥 Топ скидок недели</h2><button class="btn sm" data-tab="deals">Все</button></div><div class="list">${top5().map(dealRow).join('')||'<p class="note">Нет данных.</p>'}</div></div>`;
+  h+=`<div class="stats" style="margin-bottom:14px"><div class="stat sv"><i>💸</i><span>Экономия недели</span><b style="color:var(--pp)">${eur(L.save)}</b><span>по списку покупок</span></div>
+    <button class="stat sv" data-act="stats" style="text-align:left"><i>📈</i><span>В ${MONP[new Date().getMonth()]}</span><b style="color:var(--pp)">${eur(sv)}</b><span>${S.budget.entries.length?'сэкономлено · статистика ›':'запишите покупки'}</span></button></div>`;
+  const T=top5();if(T.length)h+=`<div class="shead"><h2>🔥 Скидки недели</h2><button class="lnk" data-tab="deals">Все ›</button></div><div class="hscroll">${T.map(dealCard).join('')}</div>`;
   return h};
+function dealCard(d){const it=S.cat[d.k];const off=Math.round(pctOff(d)*100);return`<button class="dc" data-dq="${esc(it?it.ru:d.ti)}">${stb(d.st)}<span class="off">−${off}%</span><b>${esc(it?it.ru:d.ti)}</b><small>${esc((d.b?d.b+' ':'')+d.ti)}</small><div class="pr">${eur(d.pr)}${d.old&&d.old>d.pr?` <s>${eur(d.old)}</s>`:''}</div></button>`}
+function fridgeWidget(){const ks=Object.keys(S.pantry);if(!ks.length)return`<button class="card fw" data-act="fridge" style="text-align:left;width:100%"><div class="row"><span class="fwi">🧊</span><div class="sp"><b>Холодильник пуст</b><small>Отмечайте покупки — буду следить за сроками и подсказывать, что докупить</small></div><span class="chev">›</span></div></button>`;
+  const exp=ks.filter(k=>{const n=daysLeft(S.pantry[k]);return n!=null&&n<=2}).sort((a,b)=>daysLeft(S.pantry[a])-daysLeft(S.pantry[b]));const low=ks.filter(k=>isLow(k)&&!exp.includes(k));
+  const nm=k=>esc(S.cat[k]?S.cat[k].ru:(S.pantry[k].name||k));
+  return`<button class="card fw" data-act="fridge" style="text-align:left;width:100%"><div class="row"><span class="fwi">🧊</span><div class="sp"><b>Холодильник · ${ks.length}</b><small>${exp.length||low.length?'нужно внимание':'всё в порядке ✓'}</small></div><span class="chev">›</span></div>
+   ${exp.length?`<div class="fwl r"><span>⏳ Съесть скорее</span><p>${exp.slice(0,4).map(k=>`${nm(k)} <em>${expTxt(daysLeft(S.pantry[k]))}</em>`).join(' · ')}</p></div>`:''}
+   ${low.length?`<div class="fwl o"><span>🛒 Заканчивается</span><p>${low.slice(0,5).map(nm).join(' · ')}</p></div>`:''}</button>`}
 function monthSaved(){const m=today().slice(0,7);return S.budget.entries.filter(e=>e.d.startsWith(m)).reduce((a,e)=>a+(+e.saved||0),0)}
 function pctOff(d){const it=S.cat[d.k];if(d.old&&d.old>d.pr)return 1-d.pr/d.old;if(it&&it.pk&&d.kg)return 1-d.kg/it.pk;return 0}
 function top5(){const used=new Set();return S.deals.filter(d=>d.k&&S.settings.stores[d.st]!==false&&pctOff(d)>0.15).sort((a,b)=>pctOff(b)-pctOff(a)).filter(d=>{if(used.has(d.k))return false;used.add(d.k);return true}).slice(0,5)}
@@ -602,8 +645,8 @@ function eaten(pid){const a=(S.log[pid]||[]);return{k:a.reduce((s,x)=>s+(+x.k||0
 function ring(v,max,col,label,val){const C=2*Math.PI*36;const f=max?Math.min(1,v/max):0;return`<div class="ring"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" stroke="${col}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-f)}"/></svg><div><span><b>${val}</b><small>${label}</small></span></div></div>`}
 function trackerTop(){const p=meP();const t=personTargets(p);const e=eaten(p.id);
   if(!t)return`<div class="card"><div class="trk"><div class="rings">${ring(0,1,'var(--tasty)','ккал','—')}</div><div class="tx"><b>Трекер калорий</b><p>Укажите рост, вес и возраст — посчитаю вашу норму.</p><button class="btn sm pri" data-open="settings">Заполнить</button></div></div></div>`;
-  const left=t.k-e.k;return`<div class="card"><div class="trk"><div class="rings">${ring(e.k,t.k,e.k>t.k*1.1?'#ef4444':'var(--tasty)','ккал',e.k)}${ring(e.p,t.p,'var(--pp)','белок',e.p+'г')}</div>
-   <div class="tx"><b>${left>=0?`Осталось ${left} ккал`:`Перебор ${-left} ккал`}</b><p>белок ${e.p} из ${t.p} г</p><button class="btn sm" data-open="sport">＋ Съел</button></div></div></div>`}
+  const left=t.k-e.k;return`<div class="card trkc"><div class="trk"><div class="rings">${ring(e.k,t.k,e.k>t.k*1.1?'#ef4444':'var(--tasty)','ккал',e.k)}${ring(e.p,t.p,'var(--pp)','белок',e.p+'г')}</div>
+   <div class="tx"><b>${left>=0?`Осталось ${left} ккал`:`Перебор ${-left} ккал`}</b><p>белок ${e.p} из ${t.p} г · ${(S.log[p.id]||[]).length} записей</p><button class="btn sm" data-open="sport">＋ Съел</button></div></div></div>`}
 function animRings(){requestAnimationFrame(()=>document.querySelectorAll('.ring .fg').forEach(c=>{c.style.strokeDashoffset=c.dataset.off}))}
 function trackerMini(){const p=meP();const t=personTargets(p);const e=eaten(p.id);
   return`<div class="card"><div class="row"><h2 class="sp">💪 ${esc(p.name)} сегодня</h2><button class="btn sm" data-open="sport">Трекер</button></div>${t?bars(e,t):`<p class="note">Укажите рост, вес, возраст и цель — посчитаю норму калорий и белка.</p><button class="btn sm" data-open="settings">Заполнить</button>`}</div>`}
@@ -769,7 +812,7 @@ function settingsView(){const st=S.settings;const dl=st.exclude.map(k=>S.cat[k]?
   return h}
 
 // more sheet
-function moreView(){return`<div class="list">${[['profile','🏆','Профиль и ачивки','уровень, награды'],['stats','📊','Статистика месяца','траты, экономия, калории, любимые блюда'],['sport','💪','Спорт и трекер','калории, белок, вес'],['budget','💶','Бюджет','лимит, потрачено, экономия'],['settings','⚙️','Настройки','порции, ограничения, магазины, цели, уведомления']].map(([id,ic,t,s])=>`<button class="li" data-open="${id}" style="text-align:left"><span style="font-size:28px">${ic}</span><div class="t"><b>${t}</b><small>${s}</small></div><span>›</span></button>`).join('')}
+function moreView(){return`<div class="list">${[['profile','🏆','Профиль и ачивки','уровень, награды'],['stats','📊','Статистика месяца','траты, экономия, калории, любимые блюда'],['myrec','✍️','Свой рецепт','с фото, калории посчитаются сами'],['sport','💪','Спорт и трекер','калории, белок, вес'],['budget','💶','Бюджет','лимит, потрачено, экономия'],['settings','⚙️','Настройки','порции, ограничения, магазины, цели, уведомления']].map(([id,ic,t,s])=>`<button class="li" ${id==='myrec'?'data-act="myrec"':`data-open="${id}"`} style="text-align:left"><span style="font-size:28px">${ic}</span><div class="t"><b>${t}</b><small>${s}</small></div><span>›</span></button>`).join('')}
   <button class="li" data-seg2="home" style="text-align:left"><span style="font-size:28px">🧊</span><div class="t"><b>Холодильник</b><small>что есть и сколько</small></div><span>›</span></button></div><div id="inst"></div>`}
 
 // recipe sheet
@@ -780,14 +823,15 @@ function recipeView(r){const sv=S.rv||S.settings.servings||2;const f=sv/r.y;cons
   let h=r.img?`<div class="rhead ph" style="background-image:url('${r.img}')"></div>`:`<div class="rhead grad" style="--h:${r.h}">${esc(r.e)}</div><div class="row" style="flex-wrap:wrap;gap:6px"><span class="pill ${r.s}">${r.s==='pp'?'🥗 ПП':'🍔 Вкусно'}</span><span class="pill grey">⏱ ${r.t} мин</span>${lvPill(r)}${r.y===4?'<span class="pill grey">хватит на 2 дня</span>':''}${r.tg.includes('protein')?'<span class="pill pp">💪 много белка</span>':''}${r.mine?'<span class="pill tasty">✨ придумано</span>':''}</div>
   <div class="kbju"><div><b>${r.k}</b><span>ккал</span></div><div><b>${r.p}</b><span>белки</span></div><div><b>${r.f}</b><span>жиры</span></div><div><b>${r.c}</b><span>углев.</span></div></div>
   <p class="note" style="margin-top:-4px">На 1 порцию. Цена порции ≈ <b style="color:var(--ink)">${eur(portionPrice(r))}</b> по лучшим ценам этой недели.</p>
-  <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:14px"><button class="btn" data-fav="${r.id}">${S.prefs.fav[r.id]?'❤️ В избранном':'🤍 В избранное'}</button><button class="btn ${S.prefs.rate[r.id]===1?'pri':''}" data-rate="${r.id}:1">👍 Понравилось</button><button class="btn" data-rate="${r.id}:-1">👎 Не наше</button><button class="btn pri" data-eat="${r.id}">✓ Съел</button><button class="btn or" data-cook="${r.id}">👨‍🍳 Приготовили</button><button class="btn ${isLater(r.id)?'pri':''}" data-later="${r.id}">${isLater(r.id)?'📌 Запланировано ✓':'📌 Приготовить позже'}</button></div>
+  <button class="btn or full big" data-cookm="${r.id}" style="margin-bottom:10px">▶️ Готовить по шагам</button>
+  <div class="acts4"><button data-eat="${r.id}"><span>✓</span>Съел</button><button data-cook="${r.id}"><span>👨‍🍳</span>Приготовили</button><button data-later="${r.id}" class="${isLater(r.id)?'on':''}"><span>📌</span>${isLater(r.id)?'В планах':'Позже'}</button><button data-fav="${r.id}" class="${S.prefs.fav[r.id]?'on':''}"><span>${S.prefs.fav[r.id]?'❤️':'🤍'}</span>Избранное</button></div>
+  <div class="row" style="gap:8px;margin:10px 0 14px"><button class="chip ${S.prefs.rate[r.id]===1?'on g':''}" data-rate="${r.id}:1">👍 Понравилось</button><button class="chip" data-rate="${r.id}:-1">👎 Не предлагать</button></div>
   ${(()=>{const miss=missing(r);return miss.length?`<div class="banner" style="background:var(--card2)">Не хватает: ${miss.slice(0,6).map(k=>esc(S.cat[k].ru.toLowerCase())).join(', ')}${miss.length>6?'…':''}. ${isLater(r.id)?'Уже добавлено в список покупок.':'Нажмите «Приготовить позже» — недостающее попадёт в список.'}</div>`:`<div class="banner" style="background:var(--pp2)">✅ Всё нужное есть дома</div>`})()}
   <div class="row" style="gap:6px;flex-wrap:wrap;margin:-4px 0 14px"><span class="note" style="margin:0">В папку:</span>${(S.folders.list||[]).map(x=>`<button class="chip ${x.ids.includes(r.id)?'on g':''}" data-fold="${x.id}:${r.id}">${esc(x.e)} ${esc(x.name)}${x.ids.includes(r.id)?' ✓':''}</button>`).join('')}<button class="chip" data-act="newfolder" data-forrec="${r.id}">＋ новая</button></div>
   <div class="card"><div class="row"><h2 class="sp" style="margin:0">Ингредиенты</h2><div class="stepper"><button data-rv="-1" aria-label="Меньше порций">−</button><b style="min-width:70px;text-align:center">${sv} порц.</b><button data-rv="1" aria-label="Больше порций">＋</button></div></div>
   <div class="list" style="margin-top:6px">${r.i.map(([k,g])=>{const c=S.cat[k];if(!c)return'';const d=bestDeal(k);const sale=d&&c.pk&&d.kg<c.pk*.95;
     return`<div class="li"><div class="t"><b>${esc(c.de)}</b><small>${esc(c.ru)}${pg(k)>=g*f?' · <span style="color:var(--pp)">есть дома</span>':pg(k)>0?' · <span style="color:var(--tasty)">дома мало</span>':''}</small></div><div class="price" style="font-weight:600">${k==='spices'||k==='broth'?'по вкусу':fmtQ(k,g*f)}${sale?`<s style="color:var(--pp);text-decoration:none">${SHORT[d.st]} ${eur(d.kg)}/кг</s>`:''}</div></div>`}).join('')}</div>
   <p class="note">Итого ≈ ${eur(tot)} за ${sv} порц.</p></div>
-  <button class="btn or full cmstart" data-cookm="${r.id}" style="margin-bottom:14px">▶️ Готовить по шагам — с таймерами</button>
   <div class="card"><h2>Как готовить · ${r.st.length} шагов</h2><ol class="steps">${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
   <div class="card"><h2>Поставить в меню</h2><div class="g2"><select id="pd" aria-label="День">${(S.plan?S.plan.days:[]).map((d,i)=>`<option value="${i}">${DOWL[parseD(d.date).getDay()]}, ${fmtDate(d.date)}</option>`).join('')}</select><select id="pm" aria-label="Приём пищи">${r.m.map(m=>`<option value="${m}">${MEALS[m]}</option>`).join('')}</select><button class="btn pri" style="grid-column:1/-1" data-put="${r.id}">Поставить</button></div></div>`;
   if(r.mine)h+=`<div class="g2"><button class="btn" data-editmine="${r.id}">✏️ Изменить</button><button class="btn" data-delmine="${r.id}">Удалить</button></div>`;
@@ -948,6 +992,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.mrdel!==undefined){t.closest('.mrrow').remove();return}
   if(d.act==='scan'){SC={stream:null,reader:null,prod:null,code:'',busy:false,err:''};openSheet('scan');return}
   if(d.scanagain!==undefined){SC.code='';SC.prod=null;SC.err='';drawSheet();return}
+  if(d.act==='fridge'){S.listSeg='home';S.tab='list';ls.set('tab','list');closeSheet();render();scrollTo(0,0);return}
+  if(d.act==='stats'){S.stm=0;openSheet('stats');return}
+  if(d.dq){S.df.q=d.dq;S.tab='deals';ls.set('tab','deals');render();scrollTo(0,0);return}
   if(d.stm){S.stm=Math.min(0,S.stm+ +d.stm);drawSheet();return}
   if(d.cookm){openCook(d.cookm);return}
   if(d.cmx!==undefined){closeCook();return}
