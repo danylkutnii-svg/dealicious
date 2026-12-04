@@ -626,7 +626,7 @@ function nowPlan(r,m){const P=planFor(r);const ev=new Date().getHours()>=15;
 function todayEatenCard(){const a=(S.log[S.me]||[]);const k=a.reduce((s2,x)=>s2+(+x.k||0),0),pr=a.reduce((s2,x)=>s2+(+x.p||0),0);
   return`<div class="card"><div class="row"><h2 class="sp" style="margin:0">🍽️ Сегодня я съел</h2>${a.length?`<b>${k} ккал · ${pr} г белка</b>`:''}</div>
    ${a.length?`<div class="list" style="margin-top:6px">${a.map(x=>{const r=x.rid&&R(x.rid);return`<div class="li">${r?emBox(r,36):'<span class="ecic">🍴</span>'}<div class="t"><b>${esc(x.n)}</b><small>${+x.k||0} ккал · Б ${+x.p||0} г${x.it&&x.it.length?' · '+x.it.slice(0,3).map(([kk,g,nm])=>`${esc(nm||(S.cat[kk]?S.cat[kk].ru:kk)).toLowerCase()} ${Math.round(g)}`).join(', '):''}</small></div></div>`}).join('')}</div>`:'<p class="note" style="margin:6px 0 0">Пока ничего не записано. Нажмите «✓ Съел» у блюда или «＋ Съел».</p>'}
-   <button class="btn sm" data-open="sport" style="margin-top:8px">${a.length?'Изменить / добавить ›':'＋ Записать еду'}</button></div>`}
+   <div class="row" style="gap:8px;margin-top:8px;justify-content:flex-start"><button class="btn sm" data-open="sport">${a.length?'Изменить / добавить ›':'＋ Записать еду'}</button><button class="btn sm" data-act="cafe">🍕 Из кафе</button></div></div>`}
 // свой рецепт: если всё есть дома — сразу ставим в меню вместо блюда, для которого надо докупать
 function autoPlaceMine(r){if(!S.plan||missing(r).length)return'';const t=today();for(let i=0;i<S.plan.days.length;i++){const d=S.plan.days[i];if(d.date<t)continue;for(const m of['b','l','d','s']){if(!r.m.includes(m))continue;const sl=d[m];if(!sl||sl.left)continue;const cur=R(sl.r);if(cur&&cur.id!==r.id&&missing(cur).length){setSlot(i,m,r.id);return`${d.date===t?'сегодня':fmtDate(d.date)}, ${MEALS[m].toLowerCase()}`}}}return''}
 const fmtDate=s=>{const d=parseD(s);return d.getDate()+' '+MON[d.getMonth()]};
@@ -725,7 +725,7 @@ function isLow(k){const x=S.pantry[k];if(!x||typeof x.g!=='number')return false;
 const inShop=k=>S.shop.some(s=>s.key===k&&!s.done);
 // ---------- 🧺 категории трат (для статистики «на что уходят деньги»)
 const SPC={meat:['🥩','Мясо и рыба','#ef4444'],dairy:['🥛','Молочное','#60a5fa'],veg:['🥬','Овощи, фрукты','#22c55e'],sweet:['🍫','Сладкое','#a855f7'],snack:['🍿','Снеки','#f59e0b'],drink:['🥤','Напитки','#06b6d4'],
-  bread:['🍞','Хлеб','#eab308'],dry:['🌾','Бакалея','#d4a373'],frozen:['🧊','Заморозка','#93c5fd'],home:['🧴','Для дома','#94a3b8'],other:['📦','Другое','#64748b']};
+  bread:['🍞','Хлеб','#eab308'],dry:['🌾','Бакалея','#d4a373'],frozen:['🧊','Заморозка','#93c5fd'],home:['🧴','Для дома','#94a3b8'],cafe:['🍕','Кафе и доставка','#f97316'],other:['📦','Другое','#64748b']};
 const SECSP={veg:'veg',dairy:'dairy',meat:'meat',frozen:'frozen',dry:'dry',can:'dry',spice:'dry',bread:'bread'};
 const SPRE=[['sweet',/sweet|chocola|schoko|candy|candies|confection|biscuit|cookie|keks|kuchen|cake|dessert|ice-cream|speiseeis|gummi|haribo|nutella|bonbon|praline|wafer|waffel|milka|ritter|kinder|шокол|конфет|печень|торт|пирожн|морожен|сладк|вафл|мармелад|зефир|десерт/],
   ['snack',/salty-snack|snack|crisps|chips|flips|popcorn|cracker|pretzel|brezel|salzstang|чипс|сухарик|снек|попкорн|крекер/],
@@ -992,6 +992,7 @@ function sportView(){const p=meP();const t=personTargets(p);const e=eaten(p.id);
   h+=`<div class="card">${t?bars(e,t):'<p class="note">Норма не посчитана: заполните данные в настройках.</p>'}</div>`;
   h+=waterCard(p)+(t?fireCard(p)+suggCard(p.id):'');
   if(day){h+=`<div class="card"><h2>Отметить из меню — в один тап</h2><div class="list">${['b','l','d','s'].filter(m=>day[m]).map(m=>{const r=R(day[m].r);return r?`<div class="li">${emBox(r,40)}<div class="t"><b>${esc(r.n)}</b><small>${MEALS[m]} · ${r.k} ккал · ${r.p} г белка</small></div><button class="btn sm pri" data-eat="${r.id}">Съел</button></div>`:''}).join('')}</div></div>`}
+  h+=cafeCard();
   h+=`<div class="card"><h2>Съел что-то другое?</h2><p class="note" style="margin-top:-4px">Впишите блюдо — потом укажете граммы или штуки каждого продукта. ⚖️ у рецепта — то же самое.</p><input type="search" id="eq" placeholder="Что съели: пюре с сосисками, макароны с фаршем…" autocomplete="off" aria-label="Найти блюдо"><div id="eqres" class="list" style="margin-top:8px">${eatRows(eatFreq())}</div></div>`;
   h+=`<div class="card"><h2>Съедено сегодня</h2>${e.a.length?`<div class="list">${e.a.map((x,i)=>`<div class="li"><div class="t"><b>${esc(x.n)}</b><small>${+x.k||0} ккал · Б ${+x.p||0}${x.f!=null?` · Ж ${x.f} · У ${x.c}`:' г'}${x.it?` · ${x.it.map(([k,g,nm])=>`${esc((nm||(S.cat[k]?S.cat[k].ru:k)).toLowerCase())} ${g} ${UL(k)}`).join(', ')}`:''}</small></div><button class="ib" style="box-shadow:none" data-uneat="${i}" aria-label="Убрать">✕</button></div>`).join('')}</div>`:'<p class="note">Пока ничего.</p>'}
    <form id="eatf" class="g2" style="margin-top:10px"><input type="text" id="en" placeholder="Своё: банан" aria-label="Что съел"><div class="row"><input type="number" id="ek" placeholder="ккал" inputmode="numeric" aria-label="ккал"><input type="number" id="ep" placeholder="белок" inputmode="numeric" aria-label="белок"><button class="btn pri">＋</button></div></form></div>`;
@@ -1129,7 +1130,7 @@ function statsView(){const base=new Date();base.setDate(1);base.setMonth(base.ge
   h+=`<div class="tiles"><div class="tile"><b>${Math.round(spent)}€</b><span>потрачено${lim?' из '+lim:''}</span></div><div class="tile"><b style="color:var(--pp)">${Math.round(saved)}€</b><span>сэкономлено</span></div><div class="tile"><b>${cooked}</b><span>готовок</span></div></div>`;
   const MM2=monthMoney(m);if(es.length)h+=`<div class="card"><h2>🧺 На что ушли деньги</h2><p class="note" style="margin-top:-4px">Без скидок заплатили бы <b>${eur(spent+saved)}</b> — экономия <b style="color:var(--pp)">${eur(saved)}</b>${spent+saved>0?` (${Math.round(saved/(spent+saved)*100)}%)`:''}.</p>${catBars(MM2.cats,spent)}${MM2.cats.some(x=>x[0]==='other')?'<p class="note" style="margin-bottom:0">«Другое» — покупки, записанные одной суммой без товаров.</p>':''}</div>`;
   if(lim)h+=`<div class="card"><div class="row" style="justify-content:space-between;font-size:14px"><span>Бюджет месяца</span><b style="color:${spent>lim?'var(--warn)':'var(--pp)'}">${spent>lim?'перерасход '+eur(spent-lim):'осталось '+eur(lim-spent)}</b></div><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,spent/lim*100)}%;${spent>lim?'background:var(--warn)':''}"></i></div></div>`;
-  const bySt={};for(const e of es)bySt[e.st]=(bySt[e.st]||0)+(+e.amt||0);const stRows=Object.entries(bySt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[SHORT[k]||k,v]);
+  const bySt={};for(const e of es)bySt[e.st]=(bySt[e.st]||0)+(+e.amt||0);const stRows=Object.entries(bySt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k==='cafe'?'🍕 Кафе':SHORT[k]||k,v]);
   if(stRows.length)h+=`<div class="card"><h2>🏪 По магазинам</h2>${hbar(stRows,v=>eur(v))}</div>`;
   const wk={};for(const e of es){const w=Math.min(5,Math.ceil(+e.d.slice(8)/7));wk[w]=(wk[w]||0)+(+e.amt||0)}if(es.length)h+=`<div class="card"><h2>📅 По неделям</h2>${hbar([1,2,3,4,5].filter(w=>w<5||wk[5]).map(w=>[w+'-я',wk[w]||0]),v=>eur(v),'var(--tasty)')}</div>`;
   for(const p of S.settings.people){const t=personTargets(p);const days=logs.map(([d,l])=>{const a=(l&&l[p.id])||[];return{d,k:a.reduce((s2,x)=>s2+(+x.k||0),0),p:a.reduce((s2,x)=>s2+(+x.p||0),0),a}}).filter(x=>x.a.length);
@@ -1296,6 +1297,21 @@ function ecGuess(n){const t=' '+normQ(n)+' ',out=[];for(const[re,k]of ECG)if(re.
   if(out.length<4)for(const[k,c]of Object.entries(S.cat)){const w=normQ(c.ru).split(/[\s(/]/)[0];if(w.length>=4&&t.includes(w.slice(0,Math.max(4,w.length-2)))&&!out.includes(k))out.push(k)}
   return out.slice(0,5).map(k=>({k,q:'',u:ecU(k)}))}
 function ecTpls(){return ls.get('eat_tpl',[])}
+// еда из кафе / ресторана / доставки: калории примерно, цена — в расходы
+const CAFE=[['Пицца целиком',900,38],['½ пиццы',450,19],['Кусок пиццы',250,11],['Бургер',550,28],['Бургер + картошка',900,32],['Дёнер',650,35],['Дюрюм',750,40],['Картошка фри',350,4],['Суши, 8 шт.',350,14],['Паста',750,25],['Салат с курицей',450,30],['Наггетсы, 6 шт.',280,15],['Курица с рисом',700,45],['Кофе с молоком',120,6]];
+function cafeCard(){const my=(S.prefs.cafe||[]).slice(0,6);const ch=(x,i,t)=>`<button type="button" class="chip" data-cafe="${t}:${i}">${esc(x.n||x[0])} · ${x.k||x[1]}</button>`;
+  return`<div class="card"><h2>🍕 Из кафе, ресторана, доставки</h2><p class="note" style="margin-top:-4px">Калории примерно — поправьте, если знаете точнее. Цена попадёт в расходы «Кафе и доставка», из холодильника ничего не спишется.</p>
+   ${my.length?`<div class="sec" style="margin:4px 0 6px">Вы уже записывали</div><div class="chips">${my.map((x,i)=>ch(x,i,'m')).join('')}</div>`:''}
+   <div class="chips" style="margin-top:6px">${CAFE.map((x,i)=>ch(x,i,'p')).join('')}</div>
+   <form id="cff" style="margin-top:10px"><input id="cfn" placeholder="Что ели: пицца Маргарита, «Da Mario»" maxlength="60" autocomplete="off" aria-label="Что ели">
+   <div class="g2" style="margin-top:8px;grid-template-columns:1fr 1fr 1fr"><input id="cfk" type="number" inputmode="numeric" min="0" max="5000" placeholder="ккал" aria-label="Калории"><input id="cfp" type="number" inputmode="numeric" min="0" max="300" placeholder="белок, г" aria-label="Белок"><input id="cfe" type="number" inputmode="decimal" step="0.01" min="0" placeholder="цена, €" aria-label="Цена"></div>
+   <button class="btn pri full" style="margin-top:8px">✓ Записать</button></form></div>`}
+function cafeSave(){const n=$('#cfn').value.trim().slice(0,60),k=Math.round(+$('#cfk').value||0),pr=Math.round(+$('#cfp').value||0),eu=Math.round((+String($('#cfe').value).replace(',','.')||0)*100)/100;
+  if(!n)return toast('Напишите, что ели');if(!k)return toast('Укажите калории — можно примерно');const me=S.me;
+  S.log[me]=(S.log[me]||[]).concat({n:'🍕 '+n,k,p:pr,cafe:1});save('log/'+today(),S.log);
+  if(eu>0){S.budget.entries.push({id:uid(),d:today(),st:'cafe',amt:eu,saved:0,c:{cafe:eu},n:'🍕 '+n});save('home/budget',S.budget)}
+  S.prefs.cafe=[{n,k,p:pr,e:eu}].concat((S.prefs.cafe||[]).filter(x=>x.n.toLowerCase()!==n.toLowerCase())).slice(0,12);save('home/prefs',S.prefs);
+  toast(`+${k} ккал${pr?`, +${pr} г белка`:''}${eu?` · ${eur(eu)} в расходы`:''}`);if(sheetKind)drawSheet();render()}
 function openEatC(src){const back=sheetKind;
   if(src.r){const r=src.r,y=r.y||2;EC={n:r.n,rid:r.id,items:r.i.filter(([k,g])=>S.cat[k]&&S.cat[k].kc>0&&g/y>=3).map(([k,g])=>{const u=ecU(k),gg=g/y;return{k,u,q:u==='pc'?Math.max(.5,Math.round(gg/pcW(k)*2)/2):u==='cg'?Math.round(gg*COOKF[k]/10)*10:Math.round(gg)}})}}
   else if(src.tpl){EC=structuredClone(src.tpl)}
@@ -1445,6 +1461,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.mre){mrSnap();MR.e=d.mre;drawSheet();return}
   if(d.mrs){mrSnap();MR.s=d.mrs;drawSheet();return}
   if(d.mrm){mrSnap();MR.m=MR.m.includes(d.mrm)?MR.m.filter(x=>x!==d.mrm):MR.m.concat(d.mrm);drawSheet();return}
+  if(d.act==='cafe'){openSheet('sport');setTimeout(()=>{const e=$('#cfn');if(e){e.scrollIntoView({block:'center'})}},250);return}
+  if(d.cafe){const[t,i]=d.cafe.split(':');const x=t==='m'?(S.prefs.cafe||[])[+i]:CAFE[+i];if(!x)return;const o=t==='m'?x:{n:x[0],k:x[1],p:x[2]};
+    $('#cfn').value=o.n;$('#cfk').value=o.k;$('#cfp').value=o.p||'';if(o.e)$('#cfe').value=o.e;$('#cfe').focus();return}
   if(d.ecr){const r=R(d.ecr);if(r)openEatC({r});return}
   if(d.ect!==undefined){const q=($('#eq')||{}).value||'';openEatC({n:q.trim()});return}
   if(d.ectpl!==undefined){const t=ecTpls().find(x=>x.n===d.ectpl);if(t)openEatC({tpl:t});return}
@@ -1613,6 +1632,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
     toast(`В холодильнике: ${k?S.cat[k].ru:name} ${k?fmtQ(k,pg(k)):''}`);closeSheet();render();return}
   if(f.id==='rcform'){rcSave();return}
   if(f.id==='mtf'&&PU){const v=$('#mti').value;if(!/^\d\d:\d\d$/.test(v))return;const h=+v.slice(0,2);if(h<6)return toast('С 0:00 до 6:00 тишина — выберите время днём');const mt=[...new Set((PU.mt||PU_MT).concat(v))].sort().slice(0,8);PU.mt=mt;puSave();puResync();redrawPush();toast('Еда в '+v+' — напомню отметить через час');return}
+  if(f.id==='cff'){cafeSave();return}
   if(f.id==='fpf'){const q=$('#fpi').value.trim().slice(0,40);if(!q)return;if(favList().some(x=>normQ(x.q)===normQ(q)))return toast('Уже в избранном');const x={q};const k=findKey(q);if(k)x.k=k;S.prefs.fp=favList().concat(x);save('home/prefs',S.prefs);
     const{m,sim}=favDeals(x);render();toast(m.length?(sim?`Точно «${q}» нет, но есть похожее по акции`:`По акции: ${(STORES[m[0].st]||m[0].st)} ${eur(m[0].pr)}`):'Добавлено — сообщу, когда будет скидка');return}
   if(f.id==='pqf'){const k=f.dataset.k;const v=Math.round(parseAmt($('#pqv').value,isLiq(k)));if(!(v>=0))return toast('Введите количество');const cur=S.pantry[k];pantryAdd(k,v-(cur&&typeof cur.g==='number'?cur.g:0),cur&&cur.name);if(v<=0){delete S.pantry[k];del('pantry/'+k)}else{const ex=$('#pexp')&&$('#pexp').value;const x=S.pantry[k];if(x&&ex!==(x.exp||'')){if(ex)x.exp=ex;else delete x.exp;save('pantry/'+k,x)}}closeSheet();render();toast('Сохранено');return}
