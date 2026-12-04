@@ -1274,7 +1274,7 @@ function eatCView(){const e=EC;return`<form id="ecf"><label class="fld"><span>Ч
   <div class="sec">Сколько каждого продукта</div><p class="note" style="margin-top:-4px">Граммы, штуки или мл/литры — как удобнее. Макароны, рис и крупы можно вписывать в готовом виде. 📷 — отсканировать упаковку, чтобы КБЖУ было точно как у вашего товара (например, молоко 1,5 % или 3,5 %).</p>
   <datalist id="catec">${Object.values(S.cat).map(c=>`<option value="${esc(c.ru)}">`).join('')}${Object.entries(S.pantry).filter(([k,p])=>!S.cat[k]&&p.name).map(([k,p])=>`<option value="${esc(p.name)}">`).join('')}</datalist>
   <div id="ecrows">${e.items.map(ecRow).join('')}</div>
-  <button type="button" class="btn sm" data-ecadd style="margin-top:6px">＋ Продукт</button>
+  <div class="g2" style="margin-top:6px"><button type="button" class="btn" data-ecadd>＋ Продукт</button><button type="button" class="btn or" data-ecscannew>📷 Сканировать</button></div>
   <div class="card" id="eckb" style="margin-top:14px">${ecKb()}</div>
   <label class="tg"><input type="checkbox" id="ecoff" ${e.off!==false?'checked':''}> Списать съеденное из холодильника</label>
   <button class="btn pri full big" style="margin-top:10px">✓ Записать</button></form>`}
@@ -1341,13 +1341,16 @@ function scanView(){if(SC.busy)return`<div class="empty"><div class="big">🔎</
     const n=p.nutriments||{};const kc=Math.round(n['energy-kcal_100g']||(n['energy_100g']?n['energy_100g']/4.184:0));const pr=Math.round((n.proteins_100g||0)*10)/10;const name=p.product_name_de||p.product_name||'Товар';const k=bcKey(p);const pq=Math.round(+p.product_quantity||0)||'';const liq=scLiq(p),un=liq?'мл':'г';const pick=SC.pick!=null&&EC;const hk=k&&S.pantry[k]?k:S.pantry['b'+SC.code]?'b'+SC.code:null;const hp=hk&&S.pantry[hk];
     return`<div class="scp">${p.image_front_small_url?`<img src="${esc(p.image_front_small_url)}" alt="">`:'<div class="big">📦</div>'}<div><b>${esc(name)}</b><small>${esc(p.brands||'')}${p.quantity?' · '+esc(p.quantity):''}</small>${k?`<span class="pill pp" style="margin-top:6px">→ ${esc(S.cat[k].ru)}</span>`:''}</div></div>
      <div class="kbju"><div><b>${kc||'—'}</b><span>ккал/100${un}</span></div><div><b>${pr||'—'}</b><span>белок</span></div><div><b>${Math.round(n.fat_100g||0)}</b><span>жиры</span></div><div><b>${Math.round(n.carbohydrates_100g||0)}</b><span>углев.</span></div></div>
-     ${pick?`<button class="btn pri full big" data-scpick style="margin-bottom:12px">✓ Использовать в записи «${esc(EC.n||'еда')}»</button>`:''}
+     ${pick?`<div class="card"><h2>Сколько ${liq?'выпили':'съели'}?</h2>${hp?`<p class="note" style="margin-top:-4px">Дома: <b>${typeof hp.g==='number'?fmtQ(hk,hp.g):'есть'}</b> — спишу из холодильника</p>`:''}<div class="chips" style="margin-bottom:8px">${[...new Set((liq?[100,150,200,250]:[30,40,50,80,100]).concat(pq&&pq<=600?[pq]:[]))].map(v=>`<button type="button" class="chip" data-scpg="${v}">${v===pq?'вся упаковка · ':''}${v} ${un}</button>`).join('')}</div>
+       <div class="row"><input type="text" inputmode="decimal" id="scpg" value="${(EC.items[SC.pick]&&EC.items[SC.pick].q)||(liq?200:50)}" aria-label="Сколько"><span class="note" style="margin:0">${un}</span></div>
+       <button class="btn pri full big" data-scpick style="margin-top:10px">✓ Добавить в «${esc(EC.n||'Съел')}»</button></div>`:''}
+     ${pick?'':`
      ${scDealBox(p,k)}${SC.buy?scBuyCard(p,k,pq,liq):''}
      ${SC.buy?'':`<div class="card"><h2>Съел</h2>${hp?`<p class="note" style="margin-top:-4px">Дома: <b>${typeof hp.g==='number'?fmtQ(hk,hp.g):'есть'}</b>${hk!==k||!k?'':' · '+esc(S.cat[k].ru)}</p>`:''}
       <div class="chips" style="margin-bottom:8px">${[...new Set([liq?200:100,liq?250:150,liq?330:200,pq&&pq<=600?pq:0].filter(Boolean))].map(v=>`<button type="button" class="chip" data-scg="${v}">${v===pq?'целиком · ':''}${v} ${un}</button>`).join('')}</div>
-      <form id="scef" class="row"><input type="text" inputmode="decimal" id="scg" placeholder="${liq?'мл':'граммы'}" value="${pq&&pq<=400?pq:liq?250:100}" aria-label="Сколько"><button class="btn pri">＋ Записать</button></form>${hp?`<label class="tg" style="margin-top:8px"><input type="checkbox" id="scoff" checked> Списать из холодильника</label>`:''}</div>`}
+      <form id="scef" class="row"><input type="text" inputmode="decimal" id="scg" placeholder="${liq?'мл':'граммы'}" value="${pq&&pq<=400?pq:liq?250:100}" aria-label="Сколько"><button class="btn pri">＋ Записать</button></form>${hp?`<label class="tg" style="margin-top:8px"><input type="checkbox" id="scoff" checked> Списать из холодильника</label>`:''}<button type="button" class="btn full" data-sc2ec style="margin-top:10px">🥣 Ели с чем-то ещё? (с молоком…) — добавить продукт</button></div>`}
      ${SC.buy?'':scBuyCard(p,k,pq,liq)}
-     ${SC.buy?'':'<button class="btn full" data-scanagain>📷 Сканировать ещё</button>'}`}
+     ${SC.buy?'':'<button class="btn full" data-scanagain>📷 Сканировать ещё</button>'}`}`}
   return`${SC.buy?scCart()||'<p class="note" style="text-align:center;margin-top:-4px">Сканируйте покупки по очереди — каждая сразу попадёт в холодильник, а цена в траты месяца.</p>':''}<div class="scbox"><video id="scv" playsinline muted autoplay></video><div class="scframe"></div></div><p class="note" style="text-align:center">Наведите камеру на штрихкод упаковки</p><p class="banner" id="scerr" ${SC.err?'':'hidden'}>${esc(SC.err)}</p>
    <form id="scmf" class="row"><input type="text" inputmode="numeric" id="scm" placeholder="или введите цифры: 4001234567890" aria-label="Штрихкод"><button class="btn">Найти</button></form>`}
 // invent
@@ -1401,11 +1404,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.ecadd!==undefined){ecSnap();EC.items.push({k:null,q:'',u:'g'});drawSheet();const ins=document.querySelectorAll('.eck');if(ins.length)ins[ins.length-1].focus();return}
   if(d.ecdel!==undefined){ecSnap();EC.items.splice(+d.ecdel,1);if(!EC.items.length)EC.items.push({k:null,q:'',u:'g'});drawSheet();return}
   if(d.ecu){ecSnap();const[i,u]=d.ecu.split(':');const it=EC.items[+i];if(it&&it.u!==u&&it.k){const w=pcW(it.k);const g=ecG(it);it.u=u;if(g>0)it.q=u==='pc'?Math.max(.5,Math.round(g/w*2)/2):u==='cg'?Math.round(g*COOKF[it.k]):u==='l'?Math.round(g/100)/10:Math.round(g)}drawSheet();return}
+  if(d.ecscannew!==undefined){ecSnap();let i=EC.items.findIndex(x=>!x.k&&!String(x.txt||'').trim());if(i<0){EC.items.push({k:null,q:'',u:'g'});i=EC.items.length-1}SC={stream:null,reader:null,prod:null,code:'',busy:false,err:'',pick:i};openSheet('scan');return}
+  if(d.sc2ec!==undefined){const p=SC.prod;if(!p)return;const nu=scNut(p),liq=scLiq(p),k=bcKey(p)||'b'+SC.code;const g=parseAmt(($('#scg')||{}).value||'')||(liq?250:100);
+    const it={k,q:String(Math.round(g)),u:liq?'ml':'g',nut:nu,lbl:scLbl(p),...(liq?{liq:true}:{}),...(S.cat[k]?{}:{nm:p.product_name_de||p.product_name||'Товар'})};stopScan();openEatC({n:'',items:[it]});toast('Теперь добавьте, с чем ели — например, отсканируйте молоко');return}
+  if(d.scpg){const x=$('#scpg');if(x)x.value=d.scpg;return}
   if(d.ecscan!==undefined){ecSnap();SC={stream:null,reader:null,prod:null,code:'',busy:false,err:'',pick:+d.ecscan};openSheet('scan');return}
   if(d.scpick!==undefined){const p=SC.prod,i=SC.pick;if(!p||!EC||!EC.items[i])return;stopScan();const it=EC.items[i],nu=scNut(p),liq=scLiq(p),k=it.k||bcKey(p)||'b'+SC.code;
     if(!it.k&&!S.cat[k])it.nm=p.product_name_de||p.product_name||'Товар';it.k=k;it.nut=nu;it.lbl=scLbl(p);if(liq){it.liq=true;if(it.u!=='l')it.u='ml'}else if(it.u==='ml'||it.u==='l')it.u='g';
     const pd=S.pantry[k];if(pd&&nu.kc>0){pd.nut=nu;pd.lbl=it.lbl;if(liq&&!S.cat[k])pd.u='ml';save('pantry/'+k,pd)}
-    SC.pick=null;openSheet('eatc');toast(`КБЖУ: ${it.lbl} — ${nu.kc} ккал/100 ${liq?'мл':'г'}`);return}
+    const qv=parseAmt(($('#scpg')||{}).value||'');if(qv>0){it.q=String(Math.round(qv));it.u=liq?'ml':'g'}
+    SC.pick=null;openSheet('eatc');toast(`${it.lbl}: ${qv>0?Math.round(qv)+(liq?' мл':' г')+' · ':''}${nu.kc} ккал/100 ${liq?'мл':'г'}`);return}
   if(d.pcw){ecSnap();const c=S.cat[d.pcw]||{ru:(S.pantry[d.pcw]||{}).name||'шт'};const v=prompt(`Сколько весит 1 шт. «${c.ru}», в граммах?\nНапример: пачка 400 г, в ней 8 шт → 50`,pcW(d.pcw));const n=parseFloat(String(v||'').replace(',','.'));if(n>0){S.prefs.pcw={...(S.prefs.pcw||{}),[d.pcw]:Math.round(n)};save('home/prefs',S.prefs);toast(`Запомнил: 1 шт = ${Math.round(n)} г`)}drawSheet();return}
   if(d.mradd!==undefined){$('#mrrows').insertAdjacentHTML('beforeend',mrRow(null,''));const ins=document.querySelectorAll('.mrk');ins[ins.length-1].focus();return}
   if(d.mrdel!==undefined){t.closest('.mrrow').remove();return}
