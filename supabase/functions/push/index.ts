@@ -1,5 +1,5 @@
 // Dealicious: push-уведомления. pg_cron зовёт каждые 15 минут; функция сама решает, кому что слать (по Берлину).
-// С 0:00 до 6:00 — тишина. Утро 7:00 (меню), вечер 17:00 (ужин), часы еды из настроек устройства, вода через 5 ч без отметки,
+// С 0:00 до 6:00 — тишина. Утро 7:00 (меню), вечер 17:00 (ужин), через час после каждой еды — «отметь, что поел» (если не отмечено), вода через 5 ч без отметки,
 // «скоро испортится» и скидки (пн/чт) — в случайное время дня.
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -49,6 +49,7 @@ async function build(D: Record<string, any>, slot: string, b: ReturnType<typeof 
 }
 // ---------- тик каждые 15 минут
 const DEF_MT = ['09:00', '13:30', '19:00'];
+const FOOD = [...EAT, ...LOG];
 const WACT = [0, 0, 250, 500, 750];
 function waterNorm(p: any) { if (!p) return 2000; const w = +p.weight || (+p.height > 120 ? p.height - 100 : 70); const a = +p.age || 30; const per = a < 30 ? 35 : a < 55 ? 32 : 28; return Math.min(4000, Math.max(1500, Math.round((w * per + WACT[p.act || 2]) / 50) * 50)) }
 const toMin = (t: string) => { const [h, m] = String(t).split(':').map(Number); return (h || 0) * 60 + (m || 0) };
@@ -80,15 +81,15 @@ async function tick(hh: string, D: Record<string, any>, subs: any[], b: ReturnTy
     const ms: any[] = [];
     if (b.min < 15 && (b.hour === 7 || b.hour === 17)) { fixed ||= await build(D, b.hour === 7 ? 'morning' : 'evening', b); for (const m of fixed) if (o[m.kind] !== false) ms.push(m) }
     const cnt = ((log[who] || []) as any[]).length;
+    // еда: в своё время молча запоминаем, сколько записей; через час — одно сообщение, только если ничего не отмечено
     if (o.f !== false) for (const T of (Array.isArray(o.mt) && o.mt.length ? o.mt : DEF_MT)) {
       const tm = toMin(T);
-      if (hm >= tm && hm < tm + 15 && !st.c[T]) {
-        st.c[T] = { n: cnt }; const sl = day && (tm < 660 ? day.b : tm < 960 ? day.l : day.d); const dish = sl && sl.r && R[sl.r] ? `${R[sl.r].e || ''} ${R[sl.r].n}`.trim() : '';
-        ms.push({ kind: 'f', tag: 'eat', url: './#today', t: pick(st, 'f', EAT), b: dish ? `По меню: ${dish}` : 'Загляни — подскажу, что приготовить из холодильника 🧊' })
-      }
+      if (hm >= tm && hm < tm + 60 && !st.c[T]) st.c[T] = { n: cnt };
       const c = st.c[T];
-      if (c && !c.l && hm >= tm + 90 && hm < tm + 150) { c.l = 1; if (cnt <= c.n) { const kc = ((log[who] || []) as any[]).reduce((a, x) => a + (+x.k || 0), 0);
-        ms.push({ kind: 'f', tag: 'log', url: './#eat', t: pick(st, 'l', LOG), b: kc ? `Сегодня записано ${kc} ккал. Нажми, чтобы добавить` : 'Сегодня ещё ничего не записано. Нажми — это быстро', actions: [{ action: 'eat', title: '✍️ Отметить' }], aurl: { eat: './#eat' } }) } }
+      if (c && !c.l && hm >= tm + 60 && hm < tm + 120) { c.l = 1; if (cnt <= c.n) {
+        const sl = day && (tm < 660 ? day.b : tm < 960 ? day.l : day.d); const dish = sl && sl.r && R[sl.r] ? `${R[sl.r].e || ''} ${R[sl.r].n}`.trim() : '';
+        const ml = tm < 660 ? 'завтрак' : tm < 960 ? 'обед' : 'ужин';
+        ms.push({ kind: 'f', tag: 'log', url: './#eat', t: pick(st, 'f', FOOD), b: `Как ${ml}? Отметь, что съел${dish ? ` — по меню было ${dish}` : ''} ✍️`, actions: [{ action: 'eat', title: '✍️ Отметить' }], aurl: { eat: './#eat' } }) } }
     }
     if (o.w !== false) {
       const amt = +water[who] || 0; if (st.wv !== amt) { st.wv = amt; st.wt = now }
