@@ -1323,6 +1323,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rec
   if(d.act==='stats'){S.stm=0;openSheet('stats');return}
   if(d.nm){const[id,sig]=d.nm.split('¦');const x=S.shop.find(y=>y.id===id);if(!x)return;const key=normQ(x.name);S.prefs.nm=S.prefs.nm||{};S.prefs.nm[key]=(S.prefs.nm[key]||[]).concat(sig).slice(-60);save('home/prefs',S.prefs);render();
     toastUndo('Запомнил: это не «'+x.name+'»',()=>{S.prefs.nm[key]=(S.prefs.nm[key]||[]).filter(z=>z!==sig);save('home/prefs',S.prefs);render()});return}
+  if(d.mtdel!==undefined&&PU){const mt=(PU.mt||PU_MT).slice();mt.splice(+d.mtdel,1);PU.mt=mt;puSave();puResync();redrawPush();return}
   if(d.mexp){S.mexp=S.mexp||{};S.mexp[d.mexp]=!S.mexp[d.mexp];render();return}
   if(d.near){const n=new Set(S.settings.near||[]);n.has(d.near)?n.delete(d.near):n.add(d.near);S.settings.near=[...n];save('home/settings',S.settings);drawSheet();render();return}
   if(d.dq){S.df.q=d.dq;S.df.onlyRec=false;S.tab='deals';ls.set('tab','deals');render();scrollTo(0,0);return}
@@ -1444,6 +1445,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
     if(pr>0){let saved=0;if(sale&&k&&S.cat[k].pk){saved=Math.max(0,S.cat[k].pk*FACT[st in FACT?st:'aldi']*g/1000-pr)}S.budget.entries.push({id:uid(),d:today(),st:st in STORES?st:'aldi',amt:pr,saved:Math.round(saved*100)/100,n:name,sale,cg:spCat(k,name)});save('home/budget',S.budget)}
     S.hstats.buys=(S.hstats.buys||0)+1;if(sale)S.hstats.sale=(S.hstats.sale||0)+1;save('home/stats',S.hstats);
     toast(`В холодильнике: ${k?S.cat[k].ru:name} ${k?fmtQ(k,pg(k)):''}`);closeSheet();render();return}
+  if(f.id==='mtf'&&PU){const v=$('#mti').value;if(!/^\d\d:\d\d$/.test(v))return;const h=+v.slice(0,2);if(h<6)return toast('С 0:00 до 6:00 тишина — выберите время днём');const mt=[...new Set((PU.mt||PU_MT).concat(v))].sort().slice(0,8);PU.mt=mt;puSave();puResync();redrawPush();toast('Напомню поесть в '+v);return}
   if(f.id==='fpf'){const q=$('#fpi').value.trim().slice(0,40);if(!q)return;if(favList().some(x=>normQ(x.q)===normQ(q)))return toast('Уже в избранном');const x={q};const k=findKey(q);if(k)x.k=k;S.prefs.fp=favList().concat(x);save('home/prefs',S.prefs);
     const{m,sim}=favDeals(x);render();toast(m.length?(sim?`Точно «${q}» нет, но есть похожее по акции`:`По акции: ${(STORES[m[0].st]||m[0].st)} ${eur(m[0].pr)}`):'Добавлено — сообщу, когда будет скидка');return}
   if(f.id==='pqf'){const k=f.dataset.k;const v=Math.round(parseAmt($('#pqv').value,isLiq(k)));if(!(v>=0))return toast('Введите количество');const cur=S.pantry[k];pantryAdd(k,v-(cur&&typeof cur.g==='number'?cur.g:0),cur&&cur.name);if(v<=0){delete S.pantry[k];del('pantry/'+k)}else{const ex=$('#pexp')&&$('#pexp').value;const x=S.pantry[k];if(x&&ex!==(x.exp||'')){if(ex)x.exp=ex;else delete x.exp;save('pantry/'+k,x)}}closeSheet();render();toast('Сохранено');return}
@@ -1473,7 +1475,7 @@ let qT=0;document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('change',e=>{const t=e.target;
   if(t.classList&&t.classList.contains('eck')&&EC){ecSnap();const i=[...document.querySelectorAll('.eck')].indexOf(t);const it=EC.items[i];if(it&&it.k){if(!it.q||(it.u==='ml'||it.u==='l')!==ecLiq(it))it.u=ecU(it.k,it);if(it.u==='pc'&&!pcW(it.k)||it.u==='cg'&&!COOKF[it.k])it.u='g'}drawSheet();const nx=document.querySelectorAll('.ecq')[i];if(nx&&it&&it.k&&!it.q)nx.focus();return}
   if(t.id==='ecoff'&&EC){EC.off=t.checked;return}
-  if(t.dataset&&t.dataset.pu&&PU){PU[t.dataset.pu]=t.checked;puSave();navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>sub&&pushStore(sub)).catch(()=>{});return}
+  if(t.dataset&&t.dataset.pu&&PU){PU[t.dataset.pu]=t.checked;puSave();puResync();redrawPush();return}
   if(t.id==='mrfile'&&t.files&&t.files[0]){mrSnap();resizeImg(t.files[0]).then(u=>{MR.img=u;drawSheet()}).catch(()=>toast('Не получилось открыть фото'));return}
   if(t.id==='mood'){S.settings.mood=+t.value;save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render();toast('Меню пересобрано под настроение')}
   if(t.id==='snk'){S.settings.snacks=t.checked;save('home/settings',S.settings);S.plan={...generate(),cheat:(S.plan&&S.plan.cheat)||[]};save('home/plan',S.plan);render()}
@@ -1515,10 +1517,15 @@ function pushCard(){
   if(!pushOK())return isIOS()&&!isStandalone()?`<p class="note" style="margin-top:0">На iPhone уведомления работают, только когда Dealicious установлен на экран «Домой»: в Safari нажмите <b>Поделиться</b> → <b>На экран «Домой»</b>, откройте приложение оттуда и включите уведомления здесь.</p>`:`<p class="note" style="margin-top:0">Этот браузер не умеет присылать уведомления. Откройте Dealicious в Chrome или Safari.</p>`;
   if(!S.db)return`<p class="note" style="margin-top:0">Уведомления работают после входа в аккаунт.</p>`;
   if(Notification.permission==='denied')return`<p class="note" style="margin-top:0">Уведомления запрещены для этого сайта. Разрешите их в настройках браузера или телефона и вернитесь сюда.</p>`;
-  if(!PU)return`<p class="note" style="margin-top:0">Утром — меню на день и что пора съесть, вечером — что на ужин и чего не хватает, в пн и чт — свежие скидки.</p><button class="btn pri full" data-act="pushon">🔔 Включить на этом устройстве</button>`;
-  return`${[['m','🌅 Утром, 7:10','меню на день и что скоро испортится'],['e','🌙 Вечером, 17:10','что на ужин и чего нет дома'],['d','🔥 Пн и чт утром','лучшие новые скидки']].map(([k,t,s])=>`<label class="tg"><input type="checkbox" data-pu="${k}" ${PU[k]!==false?'checked':''}> <span><b>${t}</b> <small class="note" style="display:block;margin:0">${s}</small></span></label>`).join('')}
+  if(!PU)return`<p class="note" style="margin-top:0">Смешные напоминания поесть в ваше время, «отметь, что поел», вода, если долго не пили, что скоро испортится, новые скидки. Ночью с 0:00 до 6:00 — тишина.</p><button class="btn pri full" data-act="pushon">🔔 Включить на этом устройстве</button>`;
+  const mt=PU.mt||PU_MT;
+  return`${[['f','🍽️ Пора есть','в ваше время, с мемами. Если через 1,5 ч ничего не отмечено — «отметь, что поел»'],['w','💧 Вода','если 5 часов не отмечали воду и норма не выпита'],['x','⏳ Скоро испортится','раз в день, в случайное время'],['d','🔥 Новые скидки','пн и чт, в случайное время + ваши ⭐ продукты'],['m','🌅 Меню на день','в 7:00'],['e','🌙 Что на ужин','в 17:00 — и чего нет дома']].map(([k,t,s])=>`<label class="tg"><input type="checkbox" data-pu="${k}" ${PU[k]!==false?'checked':''}> <span><b>${t}</b> <small class="note" style="display:block;margin:0">${s}</small></span></label>`).join('')}
+   ${PU.f!==false?`<div class="sec">Когда напоминать поесть</div><div class="chips">${mt.map((t,i)=>`<button class="chip on" data-mtdel="${i}">${t} ✕</button>`).join('')}</div><form id="mtf" class="row" style="margin-top:8px"><input type="time" id="mti" value="16:00" aria-label="Время"><button class="btn sm">＋ Время</button></form>`:''}
+   <p class="note">Ночью с 0:00 до 6:00 ничего не приходит. Время — по Германии.</p>
    <div class="row" style="margin-top:10px"><button class="btn" data-act="pushtest" style="flex:1">📨 Проверить</button><button class="btn" data-act="pushoff" style="flex:1">Выключить</button></div>`}
-async function pushStore(sub){const j=sub.toJSON();const id=await epHash(j.endpoint);PU={m:true,e:true,d:true,...(PU||{}),id,ep:j.endpoint};puSave();await save('push/'+id,{sub:j,who:S.me,m:PU.m,e:PU.e,d:PU.d,at:Date.now()})}
+const PU_MT=['09:00','13:30','19:00'];
+async function pushStore(sub){const j=sub.toJSON();const id=await epHash(j.endpoint);PU={m:true,e:true,d:true,f:true,w:true,x:true,mt:PU_MT,...(PU||{}),id,ep:j.endpoint};puSave();await save('push/'+id,{sub:j,who:S.me,m:PU.m,e:PU.e,d:PU.d,f:PU.f,w:PU.w,x:PU.x,mt:PU.mt,at:Date.now()})}
+const puResync=()=>navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sub=>sub&&pushStore(sub)).catch(()=>{});
 async function pushOn(){try{const pm=await Notification.requestPermission();if(pm!=='granted'){toast('Уведомления не разрешены');redrawPush();return}
   const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(window.DEALICIOUS_CFG.vapid)});
   await pushStore(sub);redrawPush();toast('Уведомления включены 🔔')}catch(e){console.warn(e);toast('Не получилось включить уведомления')}}
@@ -1530,7 +1537,9 @@ async function pushTest(){if(!PU)return;toast('Отправляем…');try{con
 function redrawPush(){const b=$('#pushc');if(b)b.innerHTML=pushCard()}
 async function pushSync(){if(!PU||!pushOK()||!S.db||Notification.permission!=='granted')return;try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(!sub){PU=null;puSave();return}if(sub.endpoint!==PU.ep)await pushStore(sub)}catch(e){}}
 setTimeout(pushSync,4000);
-function hashTab(){const h=location.hash.slice(1);if(h&&TABS.some(t=>t[0]===h)){S.tab=h;ls.set('tab',h);history.replaceState(null,'',location.pathname+location.search);if(typeof closeSheet==='function')closeSheet();render();scrollTo(0,0)}}
+function hashAct(h){if(!/^(w250|w500|eat|fridge)$/.test(h))return false;history.replaceState(null,'',location.pathname+location.search);
+  const go=()=>{if(!S.loaded)return setTimeout(go,400);if(h==='w250'||h==='w500'){addWater(S.me,h==='w250'?250:500);render()}else if(h==='eat'){openEatC({})}else{S.listSeg='home';S.tab='list';ls.set('tab','list');closeSheet();render();scrollTo(0,0)}};go();return true}
+function hashTab(){const h=location.hash.slice(1);if(hashAct(h))return;if(h&&TABS.some(t=>t[0]===h)){S.tab=h;ls.set('tab',h);history.replaceState(null,'',location.pathname+location.search);if(typeof closeSheet==='function')closeSheet();render();scrollTo(0,0)}}
 addEventListener('hashchange',hashTab);setTimeout(hashTab,0);
 async function installBtn(){const box=$('#inst');if(!box)return;let dk=null;try{dk=await claude.use('desktop')}catch(e){}
   const msg=t=>`<div class="note" style="margin-top:10px">${t}</div>`;let st='';try{st=dk?await dk.install.state():''}catch(e){}
